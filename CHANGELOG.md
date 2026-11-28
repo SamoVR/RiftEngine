@@ -5,6 +5,14 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.7.8
+
+- Fixed: a crash building the command list before the editor started (only seen in tests).
+- The Explorer's right-click menu takes its commands from the editor's one list, so its names and shortcut keys always match the Edit menu.
+- The viewport's eye menu has the View menu's switches, with the same names, and Walkable Areas too. It stays open so you can turn several on or off.
+- World Settings in a narrow window has the links to Project Settings and Preferences at the end of its category list, as the wide window has under the tree.
+- The example projects are saved in the current scene format, so they no longer say they were converted when you open them.
+
 ## 0.7.7
 
 - **Accessories.** Hats, hair, glasses, scarves, backpacks and belts you own in Samo Launcher are on your character in Play, in games you export and online, where everyone sees them. A game with its own StarterCharacter keeps its look.
