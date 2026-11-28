@@ -136,6 +136,22 @@ Panels can be moved, docked and tabbed anywhere; View > Reset Layout restores th
 default. View also toggles the grid, shadows, wireframe, statistics and the GUI
 preview.
 
+**Ctrl+P** (or the magnifier in the status bar) finds anything by name: every command
+in the menus, every panel, Notifications, and, as you type, objects in the scene,
+scripts and things to insert. Each command shows its shortcut.
+
+The ribbon collapses to its tabs: double-click a tab, press the chevron at its right
+end, or Ctrl+F1. Clicking a tab opens it again. RIFT remembers it.
+
+Settings live in three places, linked to each other: **File > Project Settings** (this
+game: name, window, start scene), **World Settings** (this place: gravity, characters,
+wind, sky) and **Preferences** (you: the editor's look, keys, graphics). Preferences
+work with no project open, from the File or Edit menu or Ctrl+,.
+
+Long jobs (building a game, copying an example, importing files, generating terrain,
+autosaving) run in the background: the status bar shows how far along they are, with
+Cancel where stopping is safe, and the editor stays usable.
+
 ### Camera
 
 | Input | Action |
@@ -228,15 +244,14 @@ started.
 
 ### Inserting
 
-The ribbon's Home tab has buttons for a part and a script; **More** and the
-**Insert** menu have everything else:
+The ribbon's Home tab has buttons for a part and a script. **More**, the **Insert**
+menu and the Explorer's **+** (Insert Object) are one list: a search box, what usually
+goes inside the selected object, then everything by group:
 
-- **Parts**: Block, Sphere, Cylinder, Wedge, Corner Wedge, Spawn Location, Seat (characters sit on it), Vehicle Seat (sit down and drive the hinges in its model). New parts land on the surface in the middle of the view.
-- **Objects**: Model, Folder, Proximity Prompt (into the selected part: "E Interact" for players nearby), Constraints (Hinge, Ball Socket, Prismatic, Rod, Rope, Spring, Weld, No Collision; see the [scripting reference](SCRIPTING.md#constraints)), Point Light, Spot Light, Sound, value objects.
-- **Code**: Script (server), LocalScript (client), ModuleScript, and under Communication: RemoteEvent, RemoteFunction, BindableEvent, BindableFunction. Scripts go inside the selected object, or into ScriptService / StarterPlayerScripts / ReplicatedStorage; remotes into ReplicatedStorage.
-- **Effects**: Attachment, ParticleEmitter, Beam and Trail, and ready-made Fire, Smoke, Sparkles, Magic Beam and Speed Trail. Select two parts before inserting a beam to stretch it between them (one part: across it); a trail goes on the selected part. Their attachments are made and linked for you. In the Properties panel, click a colour bar or a curve to edit it.
-- **GUI**: ScreenGui, Frame, TextLabel, TextButton, ImageLabel, ImageButton. They go into the selected ScreenGui, BillboardGui, SurfaceGui or Frame, or a new ScreenGui in StarterGui. **BillboardGui** (floats over the selected part, facing the camera) and **SurfaceGui** (covers a face of it) start with a label.
-- **Gameplay**: ready-made pieces with their scripts: Kill Brick, Spinner, Coin, Jump Pad, Moving Platform, Checkpoint, Door, Finish Line, a Sword and other tools, and a Leaderboard script. Their scripts are ordinary Lua: open them to see how they work. Tools go into StarterPack, so every player spawns with them.
+- **Parts**: Part, Sphere, Cylinder, Wedge, Corner Wedge, Spawn Location, Seat (characters sit on it), Vehicle Seat (sit down and drive the hinges in its model), TrussPart, MeshPart. New parts land on the surface in the middle of the view.
+- **Organisation**, **Code**, **3D Interfaces**, **Light and Sound**, **Effects**, **Sky and Lighting**, **Physics** (constraints and movers; see the [scripting reference](SCRIPTING.md#constraints)), **GUI**, **Values** and **Animation**. Scripts go inside the selected object, or into ScriptService / StarterPlayerScripts / ReplicatedStorage; GUI elements into the selected ScreenGui, BillboardGui, SurfaceGui or Frame, or a new ScreenGui in StarterGui.
+- **Effects** from the Insert menu and More go on the selected part with their attachments made and linked: select two parts before inserting a Beam to stretch it between them (one part: across it); a Trail goes on the selected part. In the Properties panel, click a colour bar or a curve to edit it.
+- **Ready-made**, at the end: character rigs (R15 and R6) to animate, a Portal Pair, effects (Magic Beam, Speed Trail, Embers, ...), and gameplay pieces with their scripts: Kill Brick, Spinner, Coin, Jump Pad, Moving Platform, Checkpoint, Door, Finish Line, a Sword and other tools, and a Leaderboard script. Their scripts are ordinary Lua: open them to see how they work. Tools go into StarterPack, so every player spawns with them.
 
 The **+** at the end of the Explorer row under the mouse opens the same list
 and inserts into that object, as in Roblox Studio.
@@ -262,6 +277,38 @@ Terrain Editor:
 
 Every stroke, Generate and Clear is one undo step (Ctrl+Z). Terrain is saved
 next to the scene as `terrain.bin`.
+
+### World Settings and presets
+
+**World** on the ribbon (or **View > World Settings**, or "World Settings" in
+Ctrl+P) shows how the whole world behaves in one window, instead of on
+Workspace, StarterPlayer, Players, Lighting and the rest one at a time. It
+opens on its own in the middle of the window; dock it anywhere. In a narrow
+place the categories become a list at the top and values go under their names.
+
+- On the left: **World** (gravity, time scale, how fast characters fall), **Physics & simulation**, **Character** (moving, jumping, health), **Wind & air**, **Environment** (time of day, fog, atmosphere, clouds, weather, water) and **Rules** (players and respawning). Click a group to see only that.
+- **Search** finds a setting by its name or by what it is about ("weight" finds Gravity), in every category.
+- **Advanced** also shows the fine tuning: the step rate, solver passes, damping and top speeds. **Modified only** shows just what you changed.
+- Every setting says what it does and in what unit. A changed one is coloured and has a reset button that puts it back to RIFT's default. The limits are the same as in Properties.
+- At the top it works out how high and how far a jump goes, and how long a fall off the world takes from the spawn, as you change gravity and jumping.
+- Settings that work against each other get a warning (fall damage in zero gravity, a terminal velocity below the jump speed, parts too fast for the step rate). The warning only says so: nothing is changed for you.
+
+Every change is a normal edit of those objects: one Ctrl+Z undoes it, and
+while playing it lasts until you stop, as in Properties.
+
+**Presets** are whole worlds in one click: **Default**, **Moon**, **High
+gravity**, **Zero gravity**, **Windy**, **Storm** and **Arcade**. Choosing
+Apply first shows each value that will change, from what it is now to what it
+will be; a preset only sets the values it lists, and it all undoes as one step.
+Storm adds Clouds and Weather to Lighting if the place has none.
+
+**Save as Preset** keeps this place's settings that differ from the defaults
+(pick which categories), to use in other places. Your presets can be renamed,
+duplicated, deleted and set as the **Default for New Places**: new scenes and
+new projects then start with it. They are `.riftpreset` files in
+`%APPDATA%\RIFT\presets`; **Export** and **Import** share one as a file. An
+imported preset is checked first: settings it does not know are left out,
+values past the limits are brought within them, and you see a list of both.
 
 ### Animations
 
@@ -370,7 +417,7 @@ thrown away on **Stop** (Shift+F5). **Pause** (F6) freezes the game.
 - The game runs as a **server** and a **client**, like Roblox. The **Client / Server** switch next to Stop picks which one you see. Client: the player's view, where you play. Server: the server's world with the editor camera, where you can select and move objects and watch the change reach the client.
 - The Explorer shows the world you are looking at, so it lists the client's objects (PlayerGui, PlayerScripts, whatever LocalScripts create) on the Client side and the server's on the Server side. Output lines are tagged Client or Server.
 - `print` output appears in the Output panel with the game time.
-- **Game > Run in Player** (Ctrl+F5) saves and starts the standalone player on the project, exactly as a finished game will run.
+- **Test > Run in Player** (Ctrl+F5, also on the ribbon's Test tab) saves and starts the standalone player on the project, exactly as a finished game will run.
 
 ![Playing in the editor](images/play.jpg)
 
@@ -415,7 +462,7 @@ RIFT works with **Git** (install [Git for Windows](https://git-scm.com/download/
 once), laid out like Visual Studio's source control. Everything is also in the
 **Git** menu.
 
-**Git Changes** (a tab next to the Explorer) is where you commit:
+**Git Changes** (View > Git Changes; it opens as a tab next to the Explorer) is where you commit:
 
 - **Create Git Repository** turns a project into one, with a `.gitignore` that leaves out builds and autosaves. New projects can start as repositories (the checkbox in New Project, or Preferences > Source Control).
 - The top row picks the **branch** (or checks out one from the server), and has **Fetch**, **Pull** (with how many commits are waiting), **Push** (with how many are yours) and **Sync** (pull, then push).
@@ -494,25 +541,28 @@ A game's `print` and `warn` lines also go to its log file, in `%APPDATA%\\RIFT G
 
 ## Keyboard shortcuts
 
-Help > Keyboard Shortcuts lists them in the editor.
+Help > Keyboard Shortcuts lists them in the editor, made from the same list of commands
+as the menus and Ctrl+P, so the three always agree.
 
 | Keys | Action |
 |---|---|
+| Ctrl+P | Find a command, panel or object |
 | F5 / Shift+F5 / F6 | Play / Stop / Pause |
-| Ctrl+F5 | Run in the standalone player |
-| Ctrl+S / Ctrl+Shift+S | Save / Save As |
-| Ctrl+N / Ctrl+Shift+N / Ctrl+O | New scene / New project / Open project |
-| Ctrl+B | Build game |
-| Ctrl+Z / Ctrl+Y | Undo / Redo |
-| Ctrl+C / Ctrl+X / Ctrl+V / Ctrl+Shift+V | Copy / Cut / Paste / Paste into |
+| Ctrl+F5 | Run in Player |
+| Ctrl+S / Ctrl+Shift+S | Save Scene / Save Scene As |
+| Ctrl+N / Ctrl+Shift+N / Ctrl+O | New Scene / New Project / Open Project |
+| Ctrl+B | Build Game |
+| Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) | Undo / Redo |
+| Ctrl+C / Ctrl+X / Ctrl+V / Ctrl+Shift+V | Copy / Cut / Paste / Paste Into |
 | Ctrl+D / Del | Duplicate / Delete |
 | Ctrl+G / Ctrl+U | Group / Ungroup |
-| Ctrl+A / Esc | Select all / Clear selection |
+| Ctrl+A / Esc | Select All / Clear Selection |
 | Ctrl+1 / 2 / 3 / 4 / 5 | Select / Move / Scale / Rotate / Transform tool |
-| Ctrl+L | Local / world axes |
-| F2 / F | Rename / Zoom to selection |
+| Ctrl+L | Local Axes |
+| F2 / F | Rename / Zoom To Selection |
 | Ctrl+, | Preferences |
-| Ctrl+Shift+F | Find in all scripts |
+| Ctrl+Shift+F | Find in Scripts |
+| Ctrl+F1 | Collapse the Ribbon |
 | Ctrl+Space | Suggestions (in a script) |
 
 ## Files and troubleshooting

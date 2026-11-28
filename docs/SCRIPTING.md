@@ -294,12 +294,12 @@ parent.
 | `WorldPosition` | read-only Vector3 |
 | `Shape` | `Enum.PartType` Block, Ball, Cylinder, Wedge, CornerWedge (Part only). A cylinder's length runs along its X axis, as in Roblox |
 | `Color` | Color3 |
-| `Material` | `Enum.Material` Plastic, SmoothPlastic, Metal, Neon, Glass, Wood, Concrete |
+| `Material` | `Enum.Material` Plastic, SmoothPlastic, Metal, Neon, Glass, Wood, Concrete, Rubber, ... |
 | `Transparency`, `Reflectance` | 0..1 |
 | `Texture`, `TextureScale` | Image file drawn on the faces, repeats per stud (0 = stretch) |
 | `CastShadow`, `Visible` | |
 | `Anchored`, `CanCollide`, `CanTouch` | |
-| `Density`, `Friction`, `Elasticity` | |
+| `CustomPhysicalProperties`, `Density`, `Friction`, `Elasticity` | off: as its Material (see [Materials](#materials)) |
 | `Velocity` (= `AssemblyLinearVelocity`), `AngularVelocity` (degrees/s), `AssemblyAngularVelocity` (radians/s) | Runtime |
 | `Enabled` | SpawnLocation: can players spawn here |
 | `MeshId` | MeshPart: the model file (.obj, .gltf, .glb) |
@@ -326,8 +326,9 @@ everything inside it.
 **Value objects** (`IntValue`, `NumberValue`, `StringValue`, `BoolValue`,
 `Vector3Value`, `Color3Value`): `Value`. Their `Changed` event passes the new value.
 
-**Workspace**: `Gravity` (studs/s², default 196.2, like Roblox), `FallenPartsDestroyHeight`
-(parts below it are destroyed; default -60), `CurrentCamera`; methods
+**Workspace**: `Gravity` (studs/s², default 196.2, like Roblox), `TimeScale`, `FallenPartsDestroyHeight`
+(parts below it are destroyed; default -60), the simulation's settings (see [Physics](#the-worlds-settings)), the wind
+(see [Fire, smoke and better particles](#fire-smoke-and-better-particles)), `CurrentCamera`; methods
 `:Raycast`, `:GetPartBoundsInBox`, `:GetPartsInPart` (see [Physics](#physics)).
 
 **Lighting**: `ClockTime` (0-24, moves the sun; `:GetSunDirection()` and `:GetMoonDirection()` say where it is), `Brightness`, `SunColor`,
@@ -461,6 +462,30 @@ end)
 (read-only), `Jump` (set to true to jump), `RootPart`; `:TakeDamage(amount)`,
 `:MoveTo(position)` (walks there). When `Health` reaches 0 the character falls
 apart, `Died` fires and the player respawns 3 seconds later.
+
+**How a character moves and gets hurt.** These are on the Humanoid and on StarterPlayer: StarterPlayer's go
+to each player's Humanoid when its character spawns (like `WalkSpeed`); the Humanoid's apply at once while it
+plays. On StarterPlayer the two jump settings have Roblox's names `CharacterJumpHeight` and
+`CharacterUseJumpPower`. Their defaults are what characters always did; fall damage and health coming back are
+off until you turn them on.
+
+| Property | Default | |
+|---|---|---|
+| `SprintSpeed`, `CrouchSpeed` | 24, 8 | studs/s while holding Shift / C (StarterPlayer's `SprintEnabled`, `CrouchEnabled`) |
+| `UseJumpPower` | true | true: a jump leaves the ground at `JumpPower`, so it goes higher in lower gravity. false: it always reaches `JumpHeight` |
+| `JumpHeight` | 7.2 | studs, with `UseJumpPower` false (the speed is worked out from `Workspace.Gravity`) |
+| `AirControl` | 1 | how much it steers in the air: 0 not at all, 2 twice as quickly |
+| `CoyoteTime` | 0 | seconds after running off an edge that a jump still works |
+| `StepHeight` | 0 | studs it walks up without jumping; 0: a third of its height (1.65 for a 5 stud character) |
+| `ClimbSpeed`, `SwimSpeed` | 0, 0 | studs/s; 0: 0.75 and 0.85 of its walking speed |
+| `TurnSpeed` | 12 | how quickly it turns to face where it walks, a second; 0: never |
+| `PushStrength` | 4000 | how hard it pushes loose parts, in newtons |
+| `FallDamageEnabled` | false | landing faster than `FallDamageMinSpeed` (100 studs/s) costs `FallDamagePerSpeed` (1) health per stud/s over it; water, ladders and seats break a fall |
+| `HealthRegenRate`, `HealthRegenDelay` | 0, 5 | health a second it gets back up to `MaxHealth`, starting this many seconds after it was last hurt |
+
+`PathfindingService:CreatePath()` follows StarterPlayer and the gravity: how high its paths jump, what they
+step up, and (with fall damage on) how far they drop before it would hurt. `AgentJumpHeight` still overrides
+the jump.
 
 Moving the character: set `character.HumanoidRootPart.CFrame` (teleports the
 whole character, turned the way the CFrame faces) or `AssemblyLinearVelocity`
@@ -624,6 +649,9 @@ terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(110, 160, 70))
 terrain:Clear()
 ```
 
+Its water: `WaterColor`, `WaterTransparency`, `WaterFlow`, `WaterWaveSize` (how high the waves are, in
+studs, 0.12; 0 is still water) and `WaterWaveSpeed` (10; 0 stops them).
+
 Terrain materials: Grass, LeafyGrass, Ground, Mud, Sand, Sandstone, Rock,
 Slate, Basalt, Limestone, CrackedLava, Salt, Snow, Glacier, Ice, Asphalt,
 Pavement, Concrete, Brick, Cobblestone, WoodPlanks and Water (others raise an
@@ -741,6 +769,60 @@ Shape casts move a shape along a direction and return what it hits first, like `
 (`Distance` is how far the shape got): `workspace:Spherecast(position, radius, direction, params)`,
 `workspace:Blockcast(cframe, size, direction, params)`, `workspace:Shapecast(part, direction, params)`.
 
+### The world's settings
+
+These are Workspace properties. Their defaults are what RIFT always did, they apply at once while the game
+runs (and reach every player who joined), and they are saved with the scene.
+
+| Property | Default | |
+|---|---|---|
+| `Gravity` | 196.2 | studs/s². Never below 0 (characters stand on +Y); setting it lower gives 0. Changing it wakes parts at rest, so in 0 they float. |
+| `TimeScale` | 1 | 0.1 to 4: how fast the game's clock runs (physics, scripts, animations). `ScreenEffects:SlowMotion` multiplies it. |
+| `PhysicsStepRate` | 60 | physics steps a second, 30 to 240 (120 or 240 for fast or stacked things) |
+| `MaxSubsteps` | 8 | the most steps in one frame, 1 to 16; a slower frame takes longer steps |
+| `SolverVelocityIterations`, `SolverPositionIterations` | 10, 2 | how hard each step works on contacts and joints |
+| `AllowSleep` | true | parts at rest stop being simulated until something touches them |
+| `LinearDamping`, `AngularDamping` | 0.05, 0.1 | how fast loose parts lose speed and spin by themselves, a second |
+| `MaxLinearSpeed`, `MaxAngularSpeed` | 500, 2700 | studs/s and degrees/s that loose parts never go past |
+| `TerrainFriction`, `TerrainElasticity` | 0.7, 0 | how the terrain grips and bounces what slides on it |
+
+### Materials
+
+A part with `CustomPhysicalProperties` off weighs, grips and bounces as its `Material` does. New parts
+(Insert, `Instance.new`) start with it off; parts saved before RIFT 0.7.7 have it on, so they keep the
+`Density`, `Friction` and `Elasticity` they were built with. Setting one of those three from a script turns it
+on, and so does `part.CustomPhysicalProperties = PhysicalProperties.new(density, friction, elasticity)`;
+`= nil` turns it off. Reading it gives a `PhysicalProperties`, or nil.
+
+The values are Roblox's densities and frictions, scaled so that Plastic is what every part always was
+(Density 1 = 100 kg per cubic stud, Friction 0.5). Two touching parts grip with the square root of their two
+frictions multiplied; they bounce with the larger elasticity. Only Rubber bounces.
+
+| Material | Density | Friction |
+|---|---|---|
+| Plastic, Neon, ForceField | 1 | 0.5 |
+| SmoothPlastic | 1 | 0.33 |
+| Fabric | 1 | 0.58 |
+| Rubber | 1.86 | 2 (Elasticity 0.6) |
+| Wood, WoodPlanks | 0.5 | 0.8 |
+| Ice / Glacier | 1.31 | 0.03 / 0.08 |
+| Grass, LeafyGrass / Ground | 1.29 | 0.67 / 0.75 |
+| Mud, Snow | 1.29 | 0.5 |
+| Water | 1.43 | 0.1 |
+| Sand / Salt | 2.29 / 3.09 | 0.83 |
+| Brick | 2.74 | 1.33 |
+| Asphalt | 3.37 | 1.33 |
+| Glass / Concrete / Pebble | 3.43 | 0.42 / 1.17 / 0.67 |
+| Marble | 3.66 | 0.33 |
+| Granite, Slate | 3.84 | 0.67 |
+| Cobblestone, Rock, Sandstone, Limestone, Pavement | 3.84 | 0.83 |
+| Basalt / CrackedLava | 3.84 | 1.17 / 1.08 |
+| Foil | 3.86 | 0.67 |
+| Metal / DiamondPlate / CorrodedMetal | 11.2 | 0.67 / 0.58 / 1.17 |
+
+Terrain grips with `Workspace.TerrainFriction`, whatever its material. Characters walk the same on every
+material: these are for loose parts.
+
 ### Models
 
 `MeshPart.MeshId` is a model file, or one mesh in it (`assets/rocks.gltf#2`).
@@ -795,8 +877,36 @@ local path = PathfindingService:CreatePath({ Costs = { Asphalt = 5, Crossing = 1
 
 Characters can be made from scripts: `Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)`
 returns a Model with a Humanoid, not yet in the world. A **HumanoidDescription** sets `HeadColor` (head and hands),
-`TorsoColor` (the shirt), `LeftLegColor` / `RightLegColor` (the trousers) and `HeightScale`. Parent it to the
-Workspace and it can walk at once. See the townspeople in the **Brookfield** example.
+`TorsoColor` (the shirt), `LeftLegColor` / `RightLegColor` (the trousers), `HeightScale`, and `Accessories`: ids from
+RIFT's accessory catalogue, separated by commas (`"top_hat, round_glasses"`). Parent it to the Workspace and it can
+walk at once. See the townspeople in the **Brookfield** example.
+
+**Accessories** are hats, hair, glasses, scarves, backpacks and belts. Players wear the ones they own in Samo Launcher
+in every game, online too (a game with its own StarterCharacter keeps its look). The catalogue is in RIFT's
+`data/accessories` folder: `top_hat`, `baseball_cap`, `beanie`, `cowboy_hat`, `crown`, `party_hat`, `wizard_hat`,
+`hard_hat`, `viking_helmet`, `headphones`, `cat_ears`, `bunny_ears`, `spiky_hair`, `ponytail`, `long_hair`, `afro`,
+`mohawk`, `bob_cut`, `round_glasses`, `shades`, `eyepatch`, `monocle`, `visor`, `scarf`, `bowtie`, `gold_chain`,
+`backpack`, `angel_wings`, `jetpack`, `sword_sheath` and `tool_belt`.
+
+```lua
+local description = Instance.new("HumanoidDescription")
+description.Accessories = "cowboy_hat, scarf"
+humanoid:ApplyDescription(description)      -- the body's colours, and these instead of what it wore
+print(#humanoid:GetAccessories())           -- 2
+humanoid:RemoveAccessories()
+local applied = humanoid:GetAppliedDescription() -- a copy of the last one applied
+```
+
+An **Accessory** of your own works as in Roblox: a Part named `Handle` inside, and in the Handle one Attachment named
+after a point of the body, placed where that point should be. `humanoid:AddAccessory(accessory)` puts it on; it
+errors if the body has no such point or something is already on it (one accessory per point). The points are on the
+default characters, R15 and R6 alike: `HatAttachment`, `HairAttachment`, `FaceFrontAttachment`, `FaceCenterAttachment`
+(head); `NeckAttachment`, `BodyFrontAttachment`, `BodyBackAttachment`, `LeftCollarAttachment`, `RightCollarAttachment`,
+`LeftShoulderAttachment`, `RightShoulderAttachment` (chest); `WaistCenterAttachment`, `WaistFrontAttachment`,
+`WaistBackAttachment` (hips). Worn, its parts never collide, touch or block rays; the engine keeps the Handle on its
+point as the body moves. When the character dies its accessories fall off, and the next character gets them again.
+`ApplyDescription` does not change the height of a body that exists; `GetAppliedDescription` on a character nothing
+was applied to gives its body colours.
 
 Nothing has to be baked: paths are searched from the world as it is. `path:CheckOcclusionAsync(start)` gives the first waypoint now blocked, or -1. `Status` is `Success`, `NoPath`, `FailStartNotEmpty` or `FailFinishNotEmpty`. `Blocked` and `Unblocked` exist but do not fire: check again yourself.
 
@@ -1150,6 +1260,12 @@ RIFT adds the Luau helpers people use most: `math.clamp`, `math.sign`,
 `table.clone`, `table.create`, `table.freeze`, `table.isfrozen`, `string.split`,
 `math.noise`, `bit32`.
 
+All the scripts of a frame share 30 milliseconds; past that they wait for the next frame. The project can
+change that, and two online limits, in File > Project Settings > **Engine limits** (saved in `project.json`
+under `"engine"`): `scriptBudgetMs` (5 to 100), `networkTickRate` (how often an online game sends what moved,
+10 to 60 a second; 30) and `maxTravelSpeed` (studs a second a joined player's character may move before it is
+refused as cheating, 100 to 20000; 400: raise it for very fast characters).
+
 ### Luau syntax
 
 ```lua
@@ -1184,6 +1300,10 @@ local anything = n :: any
 - Only the classes listed above exist (no constraints, ...). MeshParts collide as their bounding box.
 - DataStores save to local files and never fail or throttle; `HttpService` has no network functions.
 - `game:Message`, `game:Win`, `game:Lose` and the global service shortcuts are RIFT additions.
+- **Movers.** `LinearVelocity`, `AngularVelocity`, `VectorForce`, `Torque`, `LineForce`, `AlignPosition` and `AlignOrientation` work on `Attachment0` when it is set, otherwise on the part they are in. Their forces are in RIFT's units (a part weighs 100 times what it does in Roblox). `VectorForce`, `LinearVelocity` and `AngularVelocity` keep `RelativeTo = World` by default, as RIFT always had them (Roblox's VectorForce starts at Attachment0); `AngularVelocity` is in degrees a second. `AlignPosition` / `AlignOrientation` in TwoAttachment mode without an Attachment1 go to `Position` / `CFrame`.
+- **The older Body movers** (`BodyVelocity`, `BodyPosition`, `BodyGyro`, `BodyForce`, `BodyAngularVelocity`) take Roblox's numbers: RIFT scales their `MaxForce`, `MaxTorque`, `P`, `D` and `Force` by 100, so a script written for Roblox behaves the same.
+- `Weld` puts Part1 at `Part0.CFrame * C0 * C1:Inverse()` when it is made and whenever C0 or C1 change, then holds it; two parts in the same unanchored model (one inside the other) already move as one, and a Weld between them does not move them.
+- `ForceField` stops `TakeDamage` and explosions, but is not drawn yet. `UnreliableRemoteEvent` delivers every message, in order. An `Actor`'s scripts run one after another. `Mouse.KeyDown` / `KeyUp` only report keys that type a character. `TextBox.ReturnPressedFromOnScreenKeyboard` never fires (there is no on-screen keyboard). `Players:GetHumanoidDescriptionFromUserId` only knows the players in the game. `SoundService:SetListener` and `PlayLocalSound` work in LocalScripts. `TextChatService.OnIncomingMessage` must not wait: it runs before the message is shown.
 
 ## Examples
 
@@ -1307,8 +1427,19 @@ for _, s in saves:List() do print(s.Name, s.SavedAt) end
 
 Fire, Smoke and Explosion pour into one moving air for the whole world (on graphics cards with OpenGL 4.3):
 their smoke goes wherever the air takes it, round corners, through doors, out of gaps, and stays in a closed room.
-The air's own settings are on **Workspace**: `GlobalWind` (studs a second; it carries smoke in the open) and
-`IndoorSmokeDissipation` (how fast smoke thins under a roof, as a share of in the open; 0 keeps it for ever).
+The air's own settings are on **Workspace**: `IndoorSmokeDissipation` (how fast smoke thins under a roof, as a
+share of in the open; 0 keeps it for ever), `AirDrag` (0.2: how fast smoke and flames lose their own speed and
+go with the wind, a second) and `AirCooling` (0.04: how fast hot air stops rising, a second).
+
+**The wind** is `Workspace.GlobalWind`, in studs a second, in the open (not under a roof). Left alone, smoke
+moves at exactly that speed. On top of it: `WindGustStrength` (0: steady; 0.5: gusts up to half as strong
+again), `WindGustFrequency` (gusts a second, 0.2) and `WindDirectionVariance` (degrees it slowly swings to
+either side). The same gusting wind reaches everything it moves, each of which can be switched off:
+`WindAffectsSmoke` (Fire and Smoke), `WindAffectsFoliage` (a Scatter with `Wind` above 0 leans and sways
+more), `WindAffectsWeather` (rain and snow slant and drift), `WindAffectsClouds` (they drift the way it blows,
+at their own `Speed`) and `WindAffectsParticles` (ParticleEmitters with `WindAffectsDrag`, whose `Drag` then
+slows them to the wind's speed rather than to a stop). A Fire's or Smoke's own `Wind` blows what it gives off,
+on top of all that.
 
 `Fire` and `Smoke` go inside a part or an attachment and are drawn in 3D: you can fly through them, they stop at walls, smoke is lit by the sun and fire lights what is around it. With "Fire and smoke in 3D" off in a game's graphics settings (or on the lowest qualities) they are flat particles instead.
 

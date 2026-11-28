@@ -2,12 +2,12 @@
 
 This compares RIFT with what Roblox scripts commonly use, listed by hand in `tools/roblox_api.txt`. A running game was asked for each name. It is not all of Roblox's API, and a name being here means it exists, not that it behaves identically.
 
-Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%).
+Of what is listed: 123 of 134 classes and services, and 1297 of 1457 names (89%).
 
 ## Services
 
 - **Workspace**: all 19
-- **Players**: 11 of 12. Not yet: GetHumanoidDescriptionFromUserId
+- **Players**: all 12
 - **RunService**: all 12
 - **UserInputService**: all 24
 - **ContextActionService**: all 8
@@ -22,11 +22,11 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **StarterPack**: all 1
 - **StarterPlayer**: all 14
 - **Lighting**: all 20
-- **SoundService**: 5 of 8. Not yet: PlayLocalSound, SetListener, GetListener
+- **SoundService**: all 8
 - **Teams**: all 1
 - **HttpService**: all 8
 - **DataStoreService**: all 4
-- **TextChatService**: 5 of 8. Not yet: ChatVersion, ChatInputBarConfiguration, OnIncomingMessage
+- **TextChatService**: all 8
 - **PathfindingService**: all 2
 - **PhysicsService**: answers, but does nothing (see below)
 - **MarketplaceService**: answers, but does nothing (see below)
@@ -51,8 +51,8 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **Part**: all 47
 - **MeshPart**: all 5
 - **Model**: all 11
-- **Humanoid**: 48 of 53. Not yet: ApplyDescription, GetAppliedDescription, AddAccessory, Climbing, Touched
-- **Player**: 31 of 33. Not yet: CharacterAppearanceLoaded, Idled
+- **Humanoid**: all 53
+- **Player**: all 33
 - **Camera**: all 15
 - **Tool**: all 17
 - **Sound**: all 25
@@ -61,7 +61,7 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **Attachment**: all 9
 - **ParticleEmitter**: all 30
 - **Beam**: 19 of 20. Not yet: SetTextureOffset
-- **Trail**: 16 of 17. Not yet: Clear
+- **Trail**: all 17
 - **PointLight**: all 5
 - **SpotLight**: all 7
 - **SurfaceLight**: not yet
@@ -77,10 +77,10 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **BindableEvent**: all 2
 - **BindableFunction**: all 2
 - **ScreenGui**: all 7
-- **Frame**: 22 of 27. Not yet: AbsoluteRotation, MouseMoved, InputBegan, InputChanged, InputEnded
+- **Frame**: 26 of 27. Not yet: AbsoluteRotation
 - **TextLabel**: all 18
 - **TextButton**: all 11
-- **TextBox**: 13 of 14. Not yet: ReturnPressedFromOnScreenKeyboard
+- **TextBox**: all 14
 - **ImageLabel**: all 9
 - **ImageButton**: all 6
 - **ScrollingFrame**: 8 of 9. Not yet: AbsoluteCanvasSize
@@ -102,8 +102,8 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **UITableLayout**: not yet
 - **CanvasGroup**: not yet
 - **Motor6D**: all 10
-- **Weld**: not yet
-- **WeldConstraint**: 3 of 4. Not yet: Active
+- **Weld**: all 6
+- **WeldConstraint**: all 4
 - **HingeConstraint**: 13 of 14. Not yet: Restitution
 - **SpringConstraint**: 6 of 14. Not yet: LimitsEnabled, MinLength, MaxLength, Coils, Radius, Thickness, Visible, Color
 - **RopeConstraint**: 4 of 10. Not yet: Restitution, Thickness, Visible, WinchEnabled, WinchTarget, WinchSpeed
@@ -111,19 +111,19 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **PrismaticConstraint**: all 12
 - **BallSocketConstraint**: 2 of 7. Not yet: LimitsEnabled, UpperAngle, TwistLimitsEnabled, TwistLowerAngle, TwistUpperAngle
 - **NoCollisionConstraint**: all 3
-- **LinearVelocity**: 3 of 6. Not yet: Attachment0, RelativeTo, VelocityConstraintMode
-- **AngularVelocity**: 3 of 5. Not yet: Attachment0, RelativeTo
-- **VectorForce**: 2 of 5. Not yet: Attachment0, RelativeTo, ApplyAtCenterOfMass
-- **Torque**: not yet
-- **AlignPosition**: 4 of 9. Not yet: Attachment0, Attachment1, Mode, MaxVelocity, RigidityEnabled
-- **AlignOrientation**: not yet
-- **BodyVelocity**: not yet
-- **BodyPosition**: not yet
-- **BodyGyro**: not yet
-- **BodyForce**: not yet
-- **BodyAngularVelocity**: not yet
+- **LinearVelocity**: all 6
+- **AngularVelocity**: all 5
+- **VectorForce**: all 5
+- **Torque**: all 4
+- **AlignPosition**: all 9
+- **AlignOrientation**: all 9
+- **BodyVelocity**: all 3
+- **BodyPosition**: all 4
+- **BodyGyro**: all 4
+- **BodyForce**: all 1
+- **BodyAngularVelocity**: all 3
 - **Fire**: all 6
-- **Smoke**: 5 of 6. Not yet: Opacity
+- **Smoke**: all 6
 - **Sparkles**: all 3
 - **Explosion**: all 7
 - **SelectionBox**: not yet
@@ -142,7 +142,7 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **StringValue**: all 2
 - **Configuration**: all 1
 - **Folder**: all 1
-- **Terrain**: 17 of 18. Not yet: FillWedge
+- **Terrain**: all 18
 
 ## Libraries
 
@@ -190,46 +190,45 @@ Of what is listed: 115 of 134 classes and services, and 1206 of 1457 names (82%)
 - **UDim2**: all 5
 - **AnimationTrack**: all 19
 - **Tween**: all 5
-- **RBXScriptSignal**: 3 of 4. Not yet: ConnectParallel
+- **RBXScriptSignal**: all 4
 - **RBXScriptConnection**: all 2
-- **Mouse**: 14 of 21. Not yet: Target, Origin, TargetFilter, TargetSurface, Idle, KeyDown, KeyUp
+- **Mouse**: all 21
 - **RaycastResult**: all 5
-- **InputObject**: 5 of 6. Not yet: IsModifierKeyDown
+- **InputObject**: all 6
 - **Path**: all 6
 
 ## Other classes
 
-- Has: NumberValue, IntValue, BoolValue, ObjectValue, Vector3Value, Color3Value, Script, LocalScript, Backpack, PlayerGui, HumanoidDescription, TrussPart, SurfaceAppearance, PathfindingModifier, EchoSoundEffect, ReverbSoundEffect, DistortionSoundEffect, EqualizerSoundEffect, TremoloSoundEffect, SoundGroup, ClickDetector, RopeConstraint, IKControl, AnimationController
-- Not yet: CFrameValue, BrickColorValue, RayValue, StarterGear, Hat, Accessory, Shirt, Pants, ShirtGraphic, BodyColors, CharacterMesh, SpecialMesh, BlockMesh, CylinderMesh, WedgePart, CornerWedgePart, UnionOperation, NegateOperation, PathfindingLink, Dialog, DialogChoice, Flag, FlagStand, ForceField, PointsService, ChatWindowConfiguration, BubbleChatConfiguration, AudioPlayer, CompressorSoundEffect, ChorusSoundEffect, FlangeSoundEffect, PitchShiftSoundEffect, UnreliableRemoteEvent, Actor, WrapLayer, WrapTarget, LineForce, PlaneConstraint, CylindricalConstraint, UniversalConstraint, TorsionSpringConstraint, Bone
+- Has: NumberValue, IntValue, BoolValue, ObjectValue, Vector3Value, Color3Value, CFrameValue, BrickColorValue, RayValue, Script, LocalScript, Backpack, PlayerGui, StarterGear, Accessory, BodyColors, HumanoidDescription, WedgePart, CornerWedgePart, TrussPart, SurfaceAppearance, PathfindingModifier, ForceField, EchoSoundEffect, ReverbSoundEffect, DistortionSoundEffect, EqualizerSoundEffect, TremoloSoundEffect, SoundGroup, ClickDetector, UnreliableRemoteEvent, Actor, LineForce, RopeConstraint, IKControl, AnimationController
+- Not yet: Hat, Shirt, Pants, ShirtGraphic, CharacterMesh, SpecialMesh, BlockMesh, CylinderMesh, UnionOperation, NegateOperation, PathfindingLink, Dialog, DialogChoice, Flag, FlagStand, PointsService, ChatWindowConfiguration, BubbleChatConfiguration, AudioPlayer, CompressorSoundEffect, ChorusSoundEffect, FlangeSoundEffect, PitchShiftSoundEffect, WrapLayer, WrapTarget, PlaneConstraint, CylindricalConstraint, UniversalConstraint, TorsionSpringConstraint, Bone
 
 ## Accepted, but does nothing yet
 
 So that a game carries on: these can be read and set, or called, without an error, and change nothing.
 
 - **Services that need Roblox's own servers**: AssetService, BadgeService, ContentProvider, GamepadService, GroupService, GuiService, HapticService, LocalizationService, MarketplaceService, MemoryStoreService, MessagingService, MouseService, PhysicsService, PolicyService, ProximityPromptService, SocialService, Stats, TeleportService, TextService, VRService
-- **BasePart**: BackSurface, BottomSurface, CollisionGroup, CustomPhysicalProperties, EnableFluidForces, FrontSurface, LeftSurface, LocalTransparencyModifier, Locked, Massless, PivotOffset, RightSurface, RootPriority, TopSurface
+- **BasePart**: BackSurface, BottomSurface, CollisionGroup, EnableFluidForces, FrontSurface, LeftSurface, LocalTransparencyModifier, Locked, Massless, PivotOffset, RightSurface, RootPriority, TopSurface
 - **Decal**: ZIndex
 - **GuiObject**: Active, AutomaticSize, NextSelectionDown, NextSelectionLeft, NextSelectionRight, NextSelectionUp, Selectable, SelectionImageObject, SelectionOrder
 - **Highlight**: DepthMode
-- **Humanoid**: AutomaticScalingEnabled, BreakJointsOnDeath, DisplayDistanceType, EvaluateStateMachine, HipHeight, PlatformStand, RequiresNeck, UseJumpPower, WalkToPart, WalkToPoint
+- **Humanoid**: AutomaticScalingEnabled, BreakJointsOnDeath, DisplayDistanceType, EvaluateStateMachine, HipHeight, PlatformStand, RequiresNeck, WalkToPart, WalkToPoint
 - **ImageButton**: HoverImage, ImageRectOffset, ImageRectSize, PressedImage, SliceCenter, SliceScale, TileSize
 - **ImageLabel**: ImageRectOffset, ImageRectSize, SliceCenter, SliceScale, TileSize
 - **Lighting**: ColorShift_Bottom, ColorShift_Top, EnvironmentDiffuseScale, EnvironmentSpecularScale
 - **MeshPart**: TextureID
 - **Model**: LevelOfDetail, ModelStreamingMode, WorldPivot
 - **Motor6D**: Active, CurrentAngle, DesiredAngle, MaxVelocity
-- **ParticleEmitter**: WindAffectsDrag
 - **Player**: AccountAge, AutoJumpEnabled, CameraMaxZoomDistance, CameraMinZoomDistance, CameraMode, DevEnableMouseLock, HealthDisplayDistance, LocaleId, MembershipType, NameDisplayDistance, RespawnLocation
 - **ProximityPrompt**: AutoLocalize, ClickablePrompt, Style
-- **ScreenGui**: ClipToDeviceSafeArea, IgnoreGuiInset, ScreenInsets, ZIndexBehavior
+- **ScreenGui**: ClipToDeviceSafeArea, ScreenInsets, ZIndexBehavior
 - **ScrollingFrame**: AutomaticCanvasSize, ElasticBehavior, ScrollBarImageColor3, ScrollingDirection, ScrollingEnabled
 - **Sound**: PlayOnRemove, RollOffMode
 - **SoundService**: DistanceFactor, DopplerScale, RespectFilteringEnabled
 - **SpawnLocation**: Duration
 - **SpotLight**: Face
 - **StarterGui**: ResetPlayerGuiOnSpawn, ScreenOrientation, ShowDevelopmentGui
-- **StarterPlayer**: AutoJumpEnabled, CharacterJumpHeight, CharacterUseJumpPower, DevComputerCameraMode, DevComputerMovementMode, EnableMouseLockOption, LoadCharacterAppearance
-- **Terrain**: WaterReflectance, WaterWaveSize, WaterWaveSpeed
+- **StarterPlayer**: AutoJumpEnabled, DevComputerCameraMode, DevComputerMovementMode, EnableMouseLockOption, LoadCharacterAppearance
+- **Terrain**: WaterReflectance
 - **TextBox**: CursorPosition, FontFace, LineHeight, MaxVisibleGraphemes, MultiLine, RichText, SelectionStart, TextEditable, TextTruncate
 - **TextButton**: FontFace, LineHeight, MaxVisibleGraphemes, Modal, RichText, Selected, TextTruncate
 - **TextLabel**: FontFace, LineHeight, MaxVisibleGraphemes, RichText, TextTruncate

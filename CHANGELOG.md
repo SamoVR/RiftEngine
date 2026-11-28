@@ -5,6 +5,64 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.7.7
+
+- **Accessories.** Hats, hair, glasses, scarves, backpacks and belts you own in Samo Launcher are on your character in Play, in games you export and online, where everyone sees them. A game with its own StarterCharacter keeps its look.
+- 31 to start with, in one blocky style: Top Hat, Baseball Cap, Beanie, Cowboy Hat, Crown, Party Hat, Wizard Hat, Hard Hat, Viking Helmet, Headphones, Cat Ears, Bunny Ears, Spiky Hair, Ponytail, Long Hair, Afro, Mohawk, Bob Cut, Round Glasses, Shades, Eyepatch, Monocle, Visor, Scarf, Bow Tie, Gold Chain, Backpack, Angel Wings, Jetpack, Sword Sheath and Tool Belt.
+- They fit both bodies, R15 and R6, and grow with CharacterScale. When a character dies its hat falls off, and the next one has it again.
+- For scripts: the `Accessory` class, `Humanoid:AddAccessory`, `GetAccessories`, `RemoveAccessories`, `ApplyDescription` and `GetAppliedDescription`, and `HumanoidDescription.Accessories` for characters made with `Players:CreateHumanoidModelFromDescription`. The default characters have Roblox's attachment points (HatAttachment, NeckAttachment, BodyBackAttachment, ...), so accessories made the Roblox way fit.
+- **The world's simulation is yours to set.** New Workspace settings: `TimeScale` (slow motion or fast forward for the whole game), `PhysicsStepRate` (60, 120 or 240 steps a second), `MaxSubsteps`, solver passes, `AllowSleep`, `LinearDamping` and `AngularDamping`, `MaxLinearSpeed` and `MaxAngularSpeed`, and how the terrain grips (`TerrainFriction`, `TerrainElasticity`). They apply while the game runs, reach everyone who joined, and start at what RIFT always did.
+- **Materials have their own physics.** Ice slides, Rubber (a new material) grips and bounces, Metal is heavy: a part with `CustomPhysicalProperties` off weighs and grips as its Material does, with Roblox's values. New parts start that way; parts in games saved before keep the values they were built with. Scripts can use `part.CustomPhysicalProperties = PhysicalProperties.new(...)` and `nil`.
+- **Wind with gusts, everywhere.** `GlobalWind` now gusts (`WindGustStrength`, `WindGustFrequency`) and swings (`WindDirectionVariance`), and the same wind bends plants, slants rain and snow, moves the clouds and carries particles with the new `ParticleEmitter.WindAffectsDrag`; each can be switched off (`WindAffectsSmoke`, `WindAffectsFoliage`, ...). `AirDrag` and `AirCooling` tune how smoke and flames move.
+- **How characters feel.** On StarterPlayer and Humanoid: `JumpHeight` with `UseJumpPower` (as in Roblox), `AirControl`, `CoyoteTime`, `StepHeight`, `ClimbSpeed`, `SwimSpeed`, `TurnSpeed` and `PushStrength`; fall damage (`FallDamageEnabled`, `FallDamageMinSpeed`, `FallDamagePerSpeed`) and health that comes back (`HealthRegenRate`, `HealthRegenDelay`), both off unless you turn them on.
+- Terrain water: `WaterWaveSize` and `WaterWaveSpeed`.
+- **More of Roblox's API works**, so more scripts carry over (docs/COMPATIBILITY.md has the list):
+  - The mouse knows what it is over: `Mouse.Target`, `TargetFilter`, `TargetSurface` and `Origin`, and `Idle`, `KeyDown` and `KeyUp`. `InputObject:IsModifierKeyDown`.
+  - GUI elements hear `InputBegan`, `InputChanged`, `InputEnded` and `MouseMoved` while the mouse is over them.
+  - Characters and players: `Humanoid.Climbing` and `Humanoid.Touched`, `Player.CharacterAppearanceLoaded` and `Player.Idled` (after two minutes without input), a `StarterGear` in each player, `Players:GetHumanoidDescriptionFromUserId`, `BodyColors`, and a `ForceField` that keeps a character from being hurt.
+  - Sound and chat: `SoundService:PlayLocalSound`, `SetListener` and `GetListener`; `TextChatService.ChatVersion`, `ChatInputBarConfiguration` (hide the box to type in) and `OnIncomingMessage` (change what a message says, or who said it).
+  - Physics: `Weld`, `Torque`, `AlignOrientation`, `LineForce` and Roblox's older `BodyVelocity`, `BodyPosition`, `BodyGyro`, `BodyForce` and `BodyAngularVelocity`. Movers take `Attachment0` and `RelativeTo`; `LinearVelocity` has Line and Plane modes; `AlignPosition` follows an `Attachment1`, with `MaxVelocity` and `RigidityEnabled`; `VectorForce.ApplyAtCenterOfMass`; `WeldConstraint.Active`.
+  - New classes: `CFrameValue`, `BrickColorValue`, `RayValue`, `WedgePart`, `CornerWedgePart`, `UnreliableRemoteEvent` and `Actor`.
+  - And `RBXScriptSignal:ConnectParallel`, `Terrain:FillWedge`, `Trail:Clear`, `Smoke.Opacity`, and `typeof` says "BrickColor".
+- A `VectorForce` in an Attachment that is off the middle of its part now also turns the part, as in Roblox (`ApplyAtCenterOfMass` is off unless you turn it on).
+- **World Settings** (View menu, World on the ribbon): gravity, physics, characters, wind, the sky and the rules of the game in one window, with search, Basic and Advanced, a reset button on whatever you changed, how high and far a jump goes, and a warning when settings work against each other. **Presets** (Moon, High gravity, Zero gravity, Windy, Storm, Arcade and your own) show what they change before they apply, as one undo step, and are shared as `.riftpreset` files; one can be the start of every new place.
+- Project Settings has **Engine limits**: the network tick rate, how fast a joined player may travel, and how long scripts may run each frame.
+- `Humanoid.JumpHeight` is now a setting of its own, used when `UseJumpPower` is off, as in Roblox; before, setting it changed `JumpPower`.
+- **A calmer, more even look.** The same greys, text colours and status colours as Samo Launcher, with your accent colour kept. One red for danger, one green for success, the same X, Y and Z colours everywhere (gizmo, axis widget, Properties, curves, ribbon icons), one blue for the client and one green for the server. The script editor's selection and cursor follow the accent.
+- Unticked boxes have an outline, so they show on any panel.
+- **One kind of dialog.** Every question (unsaved changes, delete, presets, the account, trust, Git, the Toolbox, new project, build, about, terms) has the same look: a title, the text, and the buttons on the right with the main one last. Escape or Cancel closes it.
+- **World Settings opens on its own** in the middle of the window at a size where everything fits, instead of squeezed into the Properties column. Docked somewhere narrow it changes its layout: the categories become a list at the top, values go under their names, and the toolbar wraps. Descriptions run across the whole row.
+- **Notifications.** Errors stay until you close them, and have Show in Output. A toast with Undo or Redo can be clicked. Undoing several steps shows one toast, not one each. A bell in the status bar lists the last 50 notifications, with the time.
+- New settings start without the frame-rate box in the 3D view and without the Git panel (both are in the View menu); settings you already have keep your choice.
+- On a first run the terms, the sign-in, the welcome and an update offer come one after another, never on top of each other.
+- Empty lists say so, with what to do next (Explorer and Toolbox searches, Output, World Settings). Long names in the Explorer and Git Changes end in "...".
+- **Ctrl+P finds everything.** Every command in the menus, every panel and Notifications, then (as you type) objects, scripts and things to insert, each with its shortcut. It works with no project open, and the magnifier in the status bar and Help open it too.
+- **One list of commands.** The menus, the ribbon, Ctrl+P, the shortcut keys and Help > Keyboard Shortcuts are made from the same list, so a shortcut is the same everywhere and the menus show it. Keyboard Shortcuts now lists every one (Ctrl+5 and Ctrl+Shift+Z were missing).
+- **The ribbon collapses** to its tabs: double-click a tab, the chevron at its right end, or Ctrl+F1. RIFT remembers it.
+- Play, Pause and Stop are in one place, the middle of the ribbon's tab row; the Test tab keeps Online and Build. The Game menu is called Test, like the tab.
+- **Long jobs no longer stop the editor.** Building a game, copying an example, importing files, autosaving and Terrain > Generate run in the background with a progress bar in the status bar (and Cancel for copying and importing). Saving waits for a build that is going, since the build reads the saved files.
+- **One insert list.** The Insert menu, the ribbon's More and the Explorer's Insert Object are the same searchable list, with Ready-made (character rigs, Portal Pair, ready-made effects, gameplay pieces) at the end.
+- Preferences open with no project open (File or Edit menu, Ctrl+,). File has Project Settings, World Settings and Preferences together, and each of them links to the other two.
+- Plainer words and icons: Blend frames is Temporal anti-aliasing, Say what looks wrong is Show script warnings, Ship it is Build. Preferences, Properties, Git Repository, Explorer, Union, Separate, Select All and Save Scene As no longer share icons with something else.
+- The Learn page and What's New show tables as tables, and code in a box.
+- Disabled buttons look disabled everywhere (the terms' Accept button was nearly as bright as when it worked).
+- Long names in the Assets panel end in "...". The Explorer's counts, the Client / Server switch and the colour and curve editors' handles grow with the interface size.
+- The Updates window has the same look as the other dialogs.
+- A new layout (first start, or View > Reset Layout) gives the 3D view more room and puts the Toolbox in a tab next to Output and Assets. Layouts you already have stay as they are.
+- Fixed: smoke in the wind went about three times as fast as the wind. It goes at the wind's speed now.
+- Fixed: a Fire's or Smoke's own `Wind` did nothing on most graphics cards, and `GlobalWind` did nothing on the others. Both work on all of them.
+- Fixed: changing `Gravity` while playing left parts at rest hanging where they were; in zero gravity they now float. Gravity can no longer be set below 0, which turned characters upside down.
+- Fixed: `Humanoid.SprintSpeed` and `CrouchSpeed` did nothing (StarterPlayer's were always used). StarterPlayer's are now given to the Humanoid when the character spawns, like `WalkSpeed`.
+- Fixed: explosion sparks fell the same in any gravity, and paths from PathfindingService jumped 7 studs and stepped 1.2 whatever the gravity and the character could really do.
+- Fixed: changes in the Animation Editor did not count as unsaved work, so closing RIFT or switching projects could lose them without asking. Now they mark the title, the "Save changes?" question offers to save them, and autosave keeps a copy.
+- Fixed: New animation (and Open) threw away the clip being edited even with unsaved changes. It now asks first: Save, Don't Save or Cancel.
+- Fixed: Put in Scene in the Effects workbench made many undo steps; one Ctrl+Z now takes the whole effect away. Actions that should be one undo step also stay one after a long session (500 steps).
+- Fixed: renaming or moving a file or folder in the Assets panel broke every MeshId, TextureID, SoundId, Image, material map and AnimationId that used it. They now follow it, in the open scene (one undo step), in the project's other scenes and in its saved materials, and RIFT says how many it updated. Scripts that name the file in their code, and files it cannot safely rewrite, get a warning instead.
+- Fixed: moving a file into a folder that already had a file of that name replaced it without asking; it is refused now. The open scene's folder and its scripts can no longer be moved from under it.
+- Fixed: the Seat tooltip in the Insert menu was on TrussPart.
+- Fixed: the GUI tools bar in the 3D view sat at a fixed distance from the bottom, so other UI scales put it over the statistics.
+- Fixed: autosave wrote the terrain into the scene's own terrain.bin, so terrain changes you then chose not to save were kept anyway. It goes to terrain.autosave.bin now.
+
 ## 0.7.6
 
 - **Your account in the editor.** Your name and avatar are in the top right corner. Click it for your level, your roles and your license, to edit your avatar or open your profile and settings in Samo Launcher, and to sign out.
