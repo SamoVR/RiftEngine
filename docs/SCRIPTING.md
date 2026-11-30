@@ -1404,6 +1404,29 @@ box.FocusLost:Connect(function(enterPressed) print(box.Text, enterPressed) end)
 `UIListLayout`: `FillDirection`, `HorizontalAlignment`, `VerticalAlignment`, `SortOrder`, `Padding`. GUI objects have `LayoutOrder`.
 
 
+## Samo Launcher accounts
+
+Every player has a Samo Launcher account, and `LauncherService` (RIFT's own, Roblox has none) tells a script the public part of it. `Player.Name` is the account's username and `Player.DisplayName` its display name.
+
+```lua
+local launcher = game:GetService("LauncherService")
+game.Players.PlayerAdded:Connect(function(player)
+    local info = launcher:GetPlayerInfo(player)
+    if info then
+        print(info.DisplayName, "is level", info.Level)
+        -- info.UserId, info.AccountId, info.Username
+        -- info.Avatar: Skin, Shirt, Pants, Shoes (Color3), Rig ("R15" or "R6"), Accessories (a list of ids)
+    end
+end)
+```
+
+`GetPlayerInfo(player)` returns that table for a player who is in the game now, and `nil` for anyone else (someone who left, or a player whose account could not be checked). `IsVerified(player)` is `true` when there is an account to tell about. The table is read from what the game already knows, so it is cheap to ask again. Playing in the editor or on your own, your player is the account signed in to the launcher. On a machine that joined someone else's game, only its own player's info is there; ask the server for the rest.
+
+`Player.UserId` of a player with an account is the lowest 52 bits of the 64-bit FNV-1a hash of the account id: the same number on every machine and in every game, so it can be a DataStore key. Players without an account are numbered 1, 2, 3, ... as before.
+
+**Safety.** A joining player's launcher gives it a ticket that works once, for five minutes; the host's launcher trades it for that player's public card, and the name, look and account come only from that card, never from what the joiner says. If the ticket can't be checked, a released RIFT refuses the join ("Couldn't check your Samo Launcher account"); a Debug build lets the player in as an unchecked guest under the name it asked for. Scripts can't change `Name`, `DisplayName` or `UserId`, and no script ever sees an email address, friends, roles, sanctions or a login token.
+
+
 ## Save files, settings and the mouse
 
 `SaveFileService` keeps whole tables in named slots on the player's computer. It works from Scripts and LocalScripts, and tables may hold Vector3, Vector2 and Color3 values.

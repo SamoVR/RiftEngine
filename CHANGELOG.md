@@ -5,6 +5,15 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.7.9
+
+- Online, every player's name comes from their Samo Launcher account. A joining player's launcher gives it a one-time ticket, and the host's launcher checks it, so nobody can join under someone else's name or look. If it can't be checked, the join is refused with "Couldn't check your Samo Launcher account". Debug builds let the player in as a guest instead.
+- One account is one player: the same account can't join a game twice.
+- New: `LauncherService`. `GetPlayerInfo(player)` gives a player's username, display name, level, account id, UserId and avatar; `IsVerified(player)` says whether there is an account. Only public things, and only for players in the game.
+- Playing in the editor, your player is named after your account.
+- `Player.Name`, `DisplayName` and `UserId` are read-only for scripts. `UserId` comes from the account, so it is the same in every game and on every machine.
+- Needs Samo Launcher with join tickets (both the host's and the joiner's).
+
 ## 0.7.8
 
 - Fixed: a crash building the command list before the editor started (only seen in tests).
