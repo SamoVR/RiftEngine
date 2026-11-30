@@ -2,7 +2,7 @@
 
 This compares RIFT with what Roblox scripts commonly use, listed by hand in `tools/roblox_api.txt`. A running game was asked for each name. It is not all of Roblox's API, and a name being here means it exists, not that it behaves identically.
 
-Of what is listed: 123 of 134 classes and services, and 1297 of 1457 names (89%).
+Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%).
 
 ## Services
 
@@ -105,11 +105,11 @@ Of what is listed: 123 of 134 classes and services, and 1297 of 1457 names (89%)
 - **Weld**: all 6
 - **WeldConstraint**: all 4
 - **HingeConstraint**: 13 of 14. Not yet: Restitution
-- **SpringConstraint**: 6 of 14. Not yet: LimitsEnabled, MinLength, MaxLength, Coils, Radius, Thickness, Visible, Color
-- **RopeConstraint**: 4 of 10. Not yet: Restitution, Thickness, Visible, WinchEnabled, WinchTarget, WinchSpeed
-- **RodConstraint**: 4 of 9. Not yet: LimitAngle0, LimitAngle1, LimitsEnabled, Thickness, Visible
+- **SpringConstraint**: 11 of 14. Not yet: LimitsEnabled, MinLength, MaxLength
+- **RopeConstraint**: 9 of 10. Not yet: Restitution
+- **RodConstraint**: 6 of 9. Not yet: LimitAngle0, LimitAngle1, LimitsEnabled
 - **PrismaticConstraint**: all 12
-- **BallSocketConstraint**: 2 of 7. Not yet: LimitsEnabled, UpperAngle, TwistLimitsEnabled, TwistLowerAngle, TwistUpperAngle
+- **BallSocketConstraint**: all 7
 - **NoCollisionConstraint**: all 3
 - **LinearVelocity**: all 6
 - **AngularVelocity**: all 5
@@ -211,7 +211,7 @@ So that a game carries on: these can be read and set, or called, without an erro
 - **Decal**: ZIndex
 - **GuiObject**: Active, AutomaticSize, NextSelectionDown, NextSelectionLeft, NextSelectionRight, NextSelectionUp, Selectable, SelectionImageObject, SelectionOrder
 - **Highlight**: DepthMode
-- **Humanoid**: AutomaticScalingEnabled, BreakJointsOnDeath, DisplayDistanceType, EvaluateStateMachine, HipHeight, PlatformStand, RequiresNeck, WalkToPart, WalkToPoint
+- **Humanoid**: AutomaticScalingEnabled, DisplayDistanceType, EvaluateStateMachine, HipHeight, PlatformStand, WalkToPart, WalkToPoint
 - **ImageButton**: HoverImage, ImageRectOffset, ImageRectSize, PressedImage, SliceCenter, SliceScale, TileSize
 - **ImageLabel**: ImageRectOffset, ImageRectSize, SliceCenter, SliceScale, TileSize
 - **Lighting**: ColorShift_Bottom, ColorShift_Top, EnvironmentDiffuseScale, EnvironmentSpecularScale

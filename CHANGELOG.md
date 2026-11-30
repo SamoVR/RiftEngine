@@ -5,6 +5,16 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.7.10
+
+- Ragdolls. With `RagdollOnDeath` on (StarterPlayer or Humanoid; off by default), a character that dies falls limp on ball-socket joints with limits per joint, in one piece, instead of falling apart. R15 and R6, and everyone online sees it. Hats still fall off.
+- `Humanoid:ChangeState(Enum.HumanoidStateType.Physics)` ragdolls a living character, and `GettingUp` stands it back up where it lies.
+- `Humanoid.RequiresNeck` works: destroying a character's Neck kills it, unless it is off.
+- `BallSocketConstraint` has Roblox's `LimitsEnabled`, `UpperAngle`, `TwistLimitsEnabled`, `TwistLowerAngle` and `TwistUpperAngle`.
+- Ledge grab. With `LedgeGrabEnabled` on (StarterPlayer or Humanoid; off by default), jumping at a ledge just out of reach grabs it: the character hangs there, jump or forward pulls it up, crouch or back lets go.
+- Ropes, rods and springs can be seen: `Visible`, `Thickness` and `Color`. A rope sags along its length, a spring is a coil (`Coils`, `Radius`).
+- `RopeConstraint` winches: `WinchEnabled`, `WinchTarget`, `WinchSpeed`. Good for grappling hooks.
+
 ## 0.7.9
 
 - Online, every player's name comes from their Samo Launcher account. A joining player's launcher gives it a one-time ticket, and the host's launcher checks it, so nobody can join under someone else's name or look. If it can't be checked, the join is refused with "Couldn't check your Samo Launcher account". Debug builds let the player in as a guest instead.

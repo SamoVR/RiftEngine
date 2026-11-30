@@ -478,10 +478,29 @@ off until you turn them on.
 | `CoyoteTime` | 0 | seconds after running off an edge that a jump still works |
 | `StepHeight` | 0 | studs it walks up without jumping; 0: a third of its height (1.65 for a 5 stud character) |
 | `ClimbSpeed`, `SwimSpeed` | 0, 0 | studs/s; 0: 0.75 and 0.85 of its walking speed |
+| `LedgeGrabEnabled` | false | jumping at a ledge it can almost reach (its top between the chest and the raised hands) grabs it and hangs; jump or forward pulls up onto it, crouch or back lets go |
+| `RagdollOnDeath` | false | a body that dies falls limp on limited ball-socket joints, in one piece, instead of falling apart |
 | `TurnSpeed` | 12 | how quickly it turns to face where it walks, a second; 0: never |
 | `PushStrength` | 4000 | how hard it pushes loose parts, in newtons |
 | `FallDamageEnabled` | false | landing faster than `FallDamageMinSpeed` (100 studs/s) costs `FallDamagePerSpeed` (1) health per stud/s over it; water, ladders and seats break a fall |
 | `HealthRegenRate`, `HealthRegenDelay` | 0, 5 | health a second it gets back up to `MaxHealth`, starting this many seconds after it was last hurt |
+
+Parts with `Climbable` on are climbed like a TrussPart: rock walls, ladders, vines.
+
+**Ragdolls.** With `RagdollOnDeath` on, a dying character's Motor6Ds become `BallSocketConstraint`s named
+`RagdollJoint` (with `LimitsEnabled` and `TwistLimitsEnabled`, set per joint), so it falls limp; it is seen
+the same way by everyone online, like any body that dies. Alive, `humanoid:ChangeState(Enum.HumanoidStateType.Physics)`
+(or `Ragdoll`) does the same without killing it, and `ChangeState(Enum.HumanoidStateType.GettingUp)` stands it
+up where it lies. That works for characters moved by this machine: in an online game, call it from a server
+Script for the host's players; other players see a ragdoll only when it dies. `RequiresNeck` (on, as in Roblox)
+kills a character whose `Neck` Motor6D is destroyed, and `BreakJointsOnDeath` off keeps a dead body's joints.
+
+```lua
+-- Knocked down for two seconds by an anomaly.
+humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+task.wait(2)
+humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+```
 
 `PathfindingService:CreatePath()` follows StarterPlayer and the gravity: how high its paths jump, what they
 step up, and (with fall damage on) how far they drop before it would hurt. `AgentJumpHeight` still overrides
@@ -837,15 +856,20 @@ Constraints join two parts by an Attachment in each (welds and NoCollision name 
 |---|---|
 | `HingeConstraint` | `ActuatorType` (None, Motor, Servo), `AngularVelocity` (radians/s), `MotorMaxTorque`, `TargetAngle` (degrees), `AngularSpeed`, `ServoMaxTorque`, `LimitsEnabled`, `LowerAngle`, `UpperAngle` |
 | `PrismaticConstraint` | `ActuatorType`, `Velocity`, `MotorMaxForce`, `TargetPosition`, `Speed`, `ServoMaxForce`, `LimitsEnabled`, `LowerLimit`, `UpperLimit` |
-| `BallSocketConstraint` | free to turn any way |
+| `BallSocketConstraint` | free to turn any way; `LimitsEnabled` keeps Attachment1's X axis within `UpperAngle` (degrees) of Attachment0's, `TwistLimitsEnabled` its twist between `TwistLowerAngle` and `TwistUpperAngle` |
 | `RodConstraint` / `RopeConstraint` | `Length`: exactly / at most this far apart (0: as far as they start) |
-| `SpringConstraint` | `FreeLength`, `Stiffness`, `Damping` |
+| `RopeConstraint` | `WinchEnabled`, `WinchTarget`, `WinchSpeed`: `Length` goes to `WinchTarget` at `WinchSpeed` studs/s (a winch, a grappling hook) |
+| `SpringConstraint` | `FreeLength`, `Stiffness`, `Damping`, `Coils`, `Radius` |
 | `WeldConstraint` | `Part0`, `Part1` |
 | `NoCollisionConstraint` | `Part0`, `Part1`: these two pass through each other |
 
 All have `Enabled`, and all but the last two `Attachment0`, `Attachment1`. While the game runs they say
 where they are (read-only): `HingeConstraint.CurrentAngle` (degrees), `PrismaticConstraint.CurrentPosition`,
 `SpringConstraint.CurrentLength`, and `CurrentDistance` on ropes and rods.
+
+Ropes, rods and springs are drawn when `Visible` is on (off by default, as in Roblox): `Thickness` studs thick,
+in `Color` (a Color3; a BrickColor can be set too). A rope sags along its real length and straightens when pulled tight; a spring is a
+coil of `Coils` turns, `Radius` studs out.
 
 **VehicleSeat** is a Seat that drives: `MaxSpeed`, `Torque`, `SteerAngle`, and read-only `ThrottleFloat`, `SteerFloat` (and `Throttle`, `Steer`: the same as -1, 0 or 1). Whoever sits on it drives the HingeConstraints in its Model: W and S turn the Motor ones so the wheels roll towards the seat's front, A and D turn the Servo ones. See **Go Kart** in the Toolbox.
 
