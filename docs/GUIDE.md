@@ -33,6 +33,12 @@ avatar is your character when you press Play and when you play online.
 **Show friends what I'm editing** lets your friends see "Editing <your place>
 in RIFT" next to your name in the launcher. Untick it to keep that to yourself.
 
+Games you play from the launcher have your friends with them: **F2** in a game shows them, with
+Invite while you host and Join on a friend hosting the same game. A game never needs the launcher;
+started any other way, it just has none of that. After a crash, RIFT can hand its report and crash
+dump to the launcher instead of opening a GitHub issue: turn on **Send crash reports through Samo
+Launcher** in Preferences > Updates. The launcher shows you the report and sends it only if you say so.
+
 ## Safe mode
 
 A place that was not made on your computer (one you downloaded, or a template
@@ -72,13 +78,19 @@ The scenes do not have to live in `scenes/`: File > Project Settings > **Scenes
 folder** points the project at any folder inside it (`Levels`, `Content/Scenes`,
 ...) and can move the existing scenes there.
 
-The **home screen** opens when no project is open. Recent projects are shown as
-cards with a picture of the scene as it was last saved (right-click a card to
-show it in Explorer or remove it from the list); search and sort them at the top.
+The **home screen** opens when no project is open. Its **Home** page has a
+section for each thing: your recent projects (with a picture of the scene as it
+was last saved), new from a template, and the examples, each with a link to its
+own page (**Projects**, **Templates**, **Examples**) that shows all of them. At
+the side are your Samo Launcher account, updates, and the guides. The search box
+in the top bar finds in the page that is open (on Home, in every section).
+Right-click a project to show it in Explorer or take it off the list; the
+Projects page sorts them by name or by when you opened them.
 **New project** creates one from a template (Empty, Baseplate) in your
 projects folder (`Documents\RIFT Projects` unless you choose another in
 Preferences); the template tiles and the examples start one directly. Opening an
-example asks where to put your copy. The **Learn** page links to the guides.
+example asks where to put your copy. The **Learn** page has the guides to read
+right there, and **What's New** the list of changes.
 Dropping a project folder onto the window opens it too.
 
 **Crystal Isles** is the example to learn from: a complete little game (a menu,
@@ -147,6 +159,10 @@ Settings live in three places, linked to each other: **File > Project Settings**
 game: name, window, start scene), **World Settings** (this place: gravity, characters,
 wind, sky) and **Preferences** (you: the editor's look, keys, graphics). Preferences
 work with no project open, from the File or Edit menu or Ctrl+,.
+
+Project Settings > **Security** has **Enable Studio Access to API Services**, as in Roblox
+Studio. It is off until you turn it on: Play in the editor cannot use DataStores (their
+calls fail), so a playtest never changes saved data. The built game always can.
 
 Long jobs (building a game, copying an example, importing files, generating terrain,
 autosaving) run in the background: the status bar shows how far along they are, with
@@ -251,7 +267,7 @@ goes inside the selected object, then everything by group:
 - **Parts**: Part, Sphere, Cylinder, Wedge, Corner Wedge, Spawn Location, Seat (characters sit on it), Vehicle Seat (sit down and drive the hinges in its model), TrussPart, MeshPart. New parts land on the surface in the middle of the view.
 - **Organisation**, **Code**, **3D Interfaces**, **Light and Sound**, **Effects**, **Sky and Lighting**, **Physics** (constraints and movers; see the [scripting reference](SCRIPTING.md#constraints)), **GUI**, **Values** and **Animation**. Scripts go inside the selected object, or into ScriptService / StarterPlayerScripts / ReplicatedStorage; GUI elements into the selected ScreenGui, BillboardGui, SurfaceGui or Frame, or a new ScreenGui in StarterGui.
 - **Effects** from the Insert menu and More go on the selected part with their attachments made and linked: select two parts before inserting a Beam to stretch it between them (one part: across it); a Trail goes on the selected part. In the Properties panel, click a colour bar or a curve to edit it.
-- **Ready-made**, at the end: character rigs (R15 and R6) to animate, a Portal Pair, effects (Magic Beam, Speed Trail, Embers, ...), and gameplay pieces with their scripts: Kill Brick, Spinner, Coin, Jump Pad, Moving Platform, Checkpoint, Door, Finish Line, a Sword and other tools, and a Leaderboard script. Their scripts are ordinary Lua: open them to see how they work. Tools go into StarterPack, so every player spawns with them.
+- **Ready-made**, at the end: character rigs (R15 and R6) to animate, a Portal Pair, effects (Magic Beam, Speed Trail, Embers, ...), and gameplay pieces with their scripts: Kill Brick, Spinner, Coin, Jump Pad, Moving Platform, Checkpoint, Door, Finish Line, a Sword and other tools, a Leaderboard script, and character scripts (Sprint, Ledge Grab, Fall Damage, Health) that go into StarterCharacterScripts. Their scripts are ordinary Lua: open them to see how they work. Tools go into StarterPack, so every player spawns with them.
 
 The **+** at the end of the Explorer row under the mouse opens the same list
 and inserts into that object, as in Roblox Studio.

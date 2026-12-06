@@ -39,7 +39,7 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 - **AssetService**: answers, but does nothing (see below)
 - **Stats**: answers, but does nothing (see below)
 - **GroupService**: answers, but does nothing (see below)
-- **SocialService**: answers, but does nothing (see below)
+- **SocialService**: all 2
 - **ContentProvider**: answers, but does nothing (see below)
 - **VRService**: answers, but does nothing (see below)
 - **HapticService**: answers, but does nothing (see below)
@@ -206,12 +206,12 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 
 So that a game carries on: these can be read and set, or called, without an error, and change nothing.
 
-- **Services that need Roblox's own servers**: AssetService, BadgeService, ContentProvider, GamepadService, GroupService, GuiService, HapticService, LocalizationService, MarketplaceService, MemoryStoreService, MessagingService, MouseService, PhysicsService, PolicyService, ProximityPromptService, SocialService, Stats, TeleportService, TextService, VRService
+- **Services that need Roblox's own servers**: AssetService, BadgeService, ContentProvider, GamepadService, GroupService, GuiService, HapticService, LocalizationService, MarketplaceService, MemoryStoreService, MessagingService, MouseService, PhysicsService, PolicyService, Stats, TeleportService, TextService, VRService
 - **BasePart**: BackSurface, BottomSurface, CollisionGroup, EnableFluidForces, FrontSurface, LeftSurface, LocalTransparencyModifier, Locked, Massless, PivotOffset, RightSurface, RootPriority, TopSurface
 - **Decal**: ZIndex
 - **GuiObject**: Active, AutomaticSize, NextSelectionDown, NextSelectionLeft, NextSelectionRight, NextSelectionUp, Selectable, SelectionImageObject, SelectionOrder
 - **Highlight**: DepthMode
-- **Humanoid**: AutomaticScalingEnabled, DisplayDistanceType, EvaluateStateMachine, HipHeight, PlatformStand, WalkToPart, WalkToPoint
+- **Humanoid**: AutomaticScalingEnabled, DisplayDistanceType, EvaluateStateMachine, HipHeight, WalkToPart, WalkToPoint
 - **ImageButton**: HoverImage, ImageRectOffset, ImageRectSize, PressedImage, SliceCenter, SliceScale, TileSize
 - **ImageLabel**: ImageRectOffset, ImageRectSize, SliceCenter, SliceScale, TileSize
 - **Lighting**: ColorShift_Bottom, ColorShift_Top, EnvironmentDiffuseScale, EnvironmentSpecularScale

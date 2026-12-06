@@ -211,8 +211,8 @@ their arguments are passed as they are, not copied.
 `StarterGui`, `StarterPlayer`, `SoundService`, `RunService`, `UserInputService`,
 `TweenService`, `Debris`, `CollectionService`, `HttpService` and `DataStoreService`.
 
-`game:Message(text [, seconds])` shows a banner (3 s by default).
-`game:Win([text])` and `game:Lose([text])` end the run with a win or lose screen.
+`game:Message(text [, seconds])` shows a banner (3 s by default). (`game:Win` and `game:Lose` went in 0.8:
+show your own end screen with a ScreenGui.)
 
 ## Instances
 
@@ -421,7 +421,7 @@ end)
 **Player**: `Name`, `DisplayName`, `UserId` (1), `Character`, and the folders
 `PlayerGui` (copies of StarterGui), `Backpack` and `PlayerScripts` (copies of
 StarterPlayerScripts, client only); `:LoadCharacter()` (respawn now, server),
-`:GetMouse()` (client), `:Kick([message])` (ends the game).
+`:GetMouse()` (client), `:Kick([message])` (stops the game for that player, the message staying on screen).
 
 **Players**: `LocalPlayer`, `:GetPlayers()`, `:GetPlayerFromCharacter(model)`.
 
@@ -459,33 +459,44 @@ end)
 ```
 
 **Humanoid**: `Health`, `MaxHealth`, `WalkSpeed`, `JumpPower`, `MoveDirection`
-(read-only), `Jump` (set to true to jump), `RootPart`; `:TakeDamage(amount)`,
+(read-only), `FloorMaterial` (read-only: the `Enum.Material` under its feet, a part's or the terrain's; `Air`
+while jumping, falling, swimming or climbing), `Jump` (set to true to jump), `RootPart`; `:TakeDamage(amount)`,
 `:MoveTo(position)` (walks there). When `Health` reaches 0 the character falls
 apart, `Died` fires and the player respawns 3 seconds later.
 
 **How a character moves and gets hurt.** These are on the Humanoid and on StarterPlayer: StarterPlayer's go
 to each player's Humanoid when its character spawns (like `WalkSpeed`); the Humanoid's apply at once while it
 plays. On StarterPlayer the two jump settings have Roblox's names `CharacterJumpHeight` and
-`CharacterUseJumpPower`. Their defaults are what characters always did; fall damage and health coming back are
-off until you turn them on.
+`CharacterUseJumpPower`. Their defaults are what characters always did.
 
 | Property | Default | |
 |---|---|---|
-| `SprintSpeed`, `CrouchSpeed` | 24, 8 | studs/s while holding Shift / C (StarterPlayer's `SprintEnabled`, `CrouchEnabled`) |
 | `UseJumpPower` | true | true: a jump leaves the ground at `JumpPower`, so it goes higher in lower gravity. false: it always reaches `JumpHeight` |
 | `JumpHeight` | 7.2 | studs, with `UseJumpPower` false (the speed is worked out from `Workspace.Gravity`) |
 | `AirControl` | 1 | how much it steers in the air: 0 not at all, 2 twice as quickly |
 | `CoyoteTime` | 0 | seconds after running off an edge that a jump still works |
 | `StepHeight` | 0 | studs it walks up without jumping; 0: a third of its height (1.65 for a 5 stud character) |
 | `ClimbSpeed`, `SwimSpeed` | 0, 0 | studs/s; 0: 0.75 and 0.85 of its walking speed |
-| `LedgeGrabEnabled` | false | jumping at a ledge it can almost reach (its top between the chest and the raised hands) grabs it and hangs; jump or forward pulls up onto it, crouch or back lets go |
 | `RagdollOnDeath` | false | a body that dies falls limp on limited ball-socket joints, in one piece, instead of falling apart |
 | `TurnSpeed` | 12 | how quickly it turns to face where it walks, a second; 0: never |
 | `PushStrength` | 4000 | how hard it pushes loose parts, in newtons |
-| `FallDamageEnabled` | false | landing faster than `FallDamageMinSpeed` (100 studs/s) costs `FallDamagePerSpeed` (1) health per stud/s over it; water, ladders and seats break a fall |
-| `HealthRegenRate`, `HealthRegenDelay` | 0, 5 | health a second it gets back up to `MaxHealth`, starting this many seconds after it was last hurt |
 
 Parts with `Climbable` on are climbed like a TrussPart: rock walls, ladders, vines.
+
+**Ready-made character scripts.** Sprinting, ledge grabs, fall damage and health coming back are scripts, as in
+Roblox, not settings. Insert > Gameplay has four, each put in StarterPlayer > StarterCharacterScripts so every
+character gets a copy. Each starts with a comment saying what it does and its settings, which are constants at the
+top (or attributes of the same name on the script):
+
+| Script | Kind | Does | Settings |
+|---|---|---|---|
+| Sprint | LocalScript | holding Left Shift (or the left stick) sets `WalkSpeed` to the sprint speed | `SprintSpeed` (24) |
+| LedgeGrab | LocalScript | jumping at a ledge just out of reach hangs from it (`workspace:Raycast`, `GetPartBoundsInBox`, `PlatformStand`, the climb animation); jump or forward pulls up, back lets go | reach, hang depth, pull time, at the top |
+| FallDamage | Script | landing faster than the safe speed costs health per stud/s over it; water, ladders and seats break a fall | `SafeSpeed` (100), `DamagePerSpeed` (1) |
+| Health | Script | like Roblox's default Health script: health comes back a bit at a time up to `MaxHealth` | `RegenRate` (1/100 of MaxHealth a second), `RegenStep` (1 s), `RegenDelay` (0 s) |
+
+Scenes saved before 0.8 that used the old `LedgeGrabEnabled`, `FallDamage*`, `HealthRegen*` or `SprintEnabled`
+StarterPlayer settings get the matching script when they load, with those settings as its attributes.
 
 **Ragdolls.** With `RagdollOnDeath` on, a dying character's Motor6Ds become `BallSocketConstraint`s named
 `RagdollJoint` (with `LimitsEnabled` and `TwistLimitsEnabled`, set per joint), so it falls limp; it is seen
@@ -556,9 +567,32 @@ a child of the character; an unequipped one lives in the player's Backpack.
 A dropped tool lies in Workspace until a character touches it.
 
 **Built-in GUI**: `StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)`
-hides the backpack bar and inventory (`PlayerList` the leaderboard, `Chat` the
-chat window, `All` everything); `:GetCoreGuiEnabled(type)` reads it. Call it
-from a LocalScript.
+hides the backpack bar and inventory (`PlayerList` the leaderboard and the Esc
+menu's Players page, `Chat` the chat window, `All` everything);
+`:GetCoreGuiEnabled(type)` reads it. Call it from a LocalScript.
+
+**The Esc menu** has Resume, Settings, Players (online), Play online, the game's
+own buttons, Reset Character, Restart and Quit. Its look and which of them show are
+the **MainMenu** service's properties (select it to see a preview). From a LocalScript:
+
+| | |
+|---|---|
+| `StarterGui:SetCore("ResetButtonCallback", false)` | no Reset Character (as in Roblox) |
+| `StarterGui:SetCore("ResetButtonCallback", bindableEvent)` | Reset Character fires the BindableEvent instead of killing the character |
+| `MainMenu:AddButton(name, text, callback)` | RIFT: a button of the game's own (up to 8); pressing it closes the menu and calls `callback()`. The same name again changes its text |
+| `MainMenu:RemoveButton(name)` | RIFT: takes it away |
+| `MainMenu:OpenMenu()`, `:CloseMenu()`, `:QuitGame()`, `:RestartGame()` | RIFT: what the menu's buttons do |
+| `MainMenu.CustomMenu` | a ScreenGui in StarterGui that Esc shows instead of the whole menu |
+
+Other `SetCore` names are taken and do nothing; `GetCore("ResetButtonCallback")` reads it back.
+In a game joined over the network there is no Reset Character (the host's server owns the character).
+
+```lua
+-- A LocalScript: a Shop button in the Esc menu that opens the game's own shop screen
+local menu = game:GetService("MainMenu")
+local shop = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("ShopGui")
+menu:AddButton("Shop", "Shop", function() shop.Enabled = true end)
+```
 
 ## Chat
 
@@ -652,6 +686,11 @@ default E), `HoldDuration`, `MaxActivationDistance`, `RequiresLineOfSight`,
 `PromptButtonHoldBegan`, `PromptButtonHoldEnded` (with the player), and on the
 client `PromptShown`, `PromptHidden`.
 
+**ProximityPromptService** fires the same events for every prompt, with the prompt first:
+`PromptTriggered(prompt, player)`, `PromptTriggerEnded`, `PromptButtonHoldBegan`, `PromptButtonHoldEnded`,
+and on the client `PromptShown(prompt)`, `PromptHidden(prompt)`. One script can then handle every door or
+zipline in the place, by tag or by where the prompt is.
+
 ## Terrain
 
 `workspace.Terrain` is smooth voxel terrain, like Roblox's: a grid of 2-stud
@@ -720,8 +759,27 @@ run, jump, fall, swim and the tool-holding pose. Put your own LocalScript named
 Animate in StarterPlayer > StarterCharacterScripts to replace it (its source is
 in the RIFT folder, `data/scripts/Animate.lua`). **Humanoid** also has
 `:GetState()` and the events `StateChanged(old, new)` (`Enum.HumanoidStateType`:
-Running, Jumping, Freefall, Swimming, Dead), `FreeFalling(active)` and
+Running, Jumping, Freefall, Climbing, Swimming, Seated, PlatformStanding, Physics, Dead), `FreeFalling(active)` and
 `Swimming(speed)`.
+
+**Taking over the movement.** As in Roblox:
+
+- `humanoid.PlatformStand = true` makes the character let go: it stops walking, jumping and turning by itself
+  (state `PlatformStanding`), and only physics and scripts move it. Gravity still pulls it down.
+- `humanoid:SetStateEnabled(state, false)` keeps it out of a state, and `:GetStateEnabled(state)` says whether it
+  may enter it. `Jumping` off: it cannot jump. `Climbing` off: trusses and ladders are not climbed. `Swimming` off:
+  water does not hold it up. `Running` off: it does not walk. `Freefall` off: it falls without that state.
+  `Dead` off: health 0 does not kill it (turn it back on and it dies). `ChangeState` to a state that is off does
+  nothing.
+
+Both work from the player's own LocalScript on its character (the usual place) and from server Scripts.
+
+```lua
+-- No double jumps while a dash is going on.
+humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+task.wait(0.4)
+humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
+```
 
 ## Effects
 
@@ -795,7 +853,8 @@ runs (and reach every player who joined), and they are saved with the scene.
 
 | Property | Default | |
 |---|---|---|
-| `Gravity` | 196.2 | studs/s². Never below 0 (characters stand on +Y); setting it lower gives 0. Changing it wakes parts at rest, so in 0 they float. |
+| `Gravity` | 196.2 | studs/s². Never below 0 (turn it round with `GravityDirection`); setting it lower gives 0. Changing it wakes parts at rest, so in 0 they float. |
+| `GravityDirection` | (0, -1, 0) | RIFT: which way gravity pulls. Characters stand against it, on a ceiling or a wall, and walk, jump and turn their camera as on the ground. |
 | `TimeScale` | 1 | 0.1 to 4: how fast the game's clock runs (physics, scripts, animations). `ScreenEffects:SlowMotion` multiplies it. |
 | `PhysicsStepRate` | 60 | physics steps a second, 30 to 240 (120 or 240 for fast or stacked things) |
 | `MaxSubsteps` | 8 | the most steps in one frame, 1 to 16; a slower frame takes longer steps |
@@ -804,6 +863,27 @@ runs (and reach every player who joined), and they are saved with the scene.
 | `LinearDamping`, `AngularDamping` | 0.05, 0.1 | how fast loose parts lose speed and spin by themselves, a second |
 | `MaxLinearSpeed`, `MaxAngularSpeed` | 500, 2700 | studs/s and degrees/s that loose parts never go past |
 | `TerrainFriction`, `TerrainElasticity` | 0.7, 0 | how the terrain grips and bounces what slides on it |
+
+`workspace:ApplyWorldPreset(name)` (RIFT) applies a World Settings preset: a built-in one ("Moon", "Storm", ...)
+or the game's own `presets/<name>.riftpreset`, with its sky, lighting and physics. From a Script it changes
+everyone's world; from a LocalScript only that player's. Gravity set in a LocalScript is that player's
+character's, as in Roblox, where each client moves its own character: a low-gravity room for one player
+is `workspace.Gravity = 40` when they walk in.
+
+`GravityDirection` works the same way: from a Script it is everyone's (characters and loose parts), from a
+LocalScript only that player's character. A pad that drops one player onto a ceiling:
+
+```lua
+-- LocalScript
+pad.Touched:Connect(function(hit)
+    if hit.Parent == game.Players.LocalPlayer.Character then
+        workspace.GravityDirection = Vector3.new(0, 1, 0) -- up
+    end
+end)
+```
+
+The character turns over as it falls, lands on its feet, and `Humanoid.FloorMaterial` tells what it stands on.
+Swimming and climbing still assume gravity pulls down, and non-player characters stay upright.
 
 ### Materials
 
@@ -1033,6 +1113,40 @@ FirstPerson gives a first-person camera.
 
 `Camera.ViewOffset` (a CFrame, RIFT only) moves the view alone: it does not change where the camera is aiming or what `CFrame` says, and setting it again replaces it, so it never adds up. It is meant for a hand that shakes: see Canyon's HandheldCamera script.
 
+### Other cameras, and a minimap
+
+A Camera made with `Instance.new("Camera")` is a camera of its own: it never moves the player's view. Put it in a ViewportFrame and set the frame's `CurrentCamera` to it, and the frame shows what is inside it from there. Its `CFrame`, `FieldOfView`, `:WorldToViewportPoint(v)` and `:WorldToScreenPoint(v)` work as on the player's camera (for its points, the screen is the game window).
+
+A minimap is a ViewportFrame with a copy of the map in it, a camera high above looking down, and GUI markers on top. A narrow field of view from far up is nearly flat:
+
+```lua
+-- A LocalScript in StarterPlayerScripts
+local player = game:GetService("Players").LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+local view = Instance.new("ViewportFrame")
+view.Size = UDim2.fromOffset(200, 200)
+view.Position = UDim2.new(1, -216, 0, 16)
+view.Parent = gui
+local camera = Instance.new("Camera")
+camera.FieldOfView = 10
+camera.Parent = view
+view.CurrentCamera = camera
+workspace:WaitForChild("Map"):Clone().Parent = view -- the parts to show
+
+local RADIUS = 150 -- studs from the middle of the map to its edge
+local height = RADIUS / math.tan(math.rad(camera.FieldOfView / 2))
+game:GetService("RunService").RenderStepped:Connect(function()
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if root then
+        -- straight down, with north (-Z) at the top
+        camera.CFrame = CFrame.lookAt(root.Position + Vector3.new(0, height, 0), root.Position, Vector3.new(0, 0, -1))
+    end
+end)
+```
+
+GUI objects turn with `Rotation` (degrees, clockwise), for an arrow or a map that turns with the player. The ready-made **Minimap** script (Insert > Gameplay, or the Toolbox) does all of this: it turns with the camera, puts a marker on every part tagged `Waypoint` (a `Color` attribute colours it) and keeps markers that are off the map at its edge. Terrain is not drawn in a ViewportFrame: give the map folder a few big flat parts for the ground.
+
 ## GUI
 
 ScreenGuis in StarterGui are templates: when the character spawns, they are
@@ -1168,20 +1282,66 @@ end
 
 ### DataStoreService
 
-Saves data between runs, on the player's computer:
+Saves data between runs, with Roblox's API. Use it from server Scripts (on the client it is an error, as in
+Roblox). In an online game it runs on the host. Calls are `pcall`-safe: bad keys and values raise Roblox's
+errors (`101` empty key, `102` name or key over 50 characters, `104` a value that cannot be stored, such as a
+function or an Instance, `105` over 4 MB).
 
 ```lua
-local store = game:GetService("DataStoreService"):GetDataStore("Progress")
-local best = store:GetAsync("BestTime") or math.huge
-store:SetAsync("BestTime", math.min(best, time()))
-store:IncrementAsync("Runs", 1)
-store:UpdateAsync("Coins", function(old) return (old or 0) + 5 end)
-store:RemoveAsync("OldKey")
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local playerData = DataStoreService:GetDataStore("PlayerData")
+
+Players.PlayerAdded:Connect(function(player)
+    local ok, data = pcall(function()
+        return playerData:GetAsync("Player_" .. player.UserId)
+    end)
+    if not ok then warn("Could not load: " .. data) end
+    data = data or { coins = 0 }
+    -- ...
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    pcall(function()
+        playerData:UpdateAsync("Player_" .. player.UserId, function(old, keyInfo)
+            return { coins = 10 }, { player.UserId }
+        end)
+    end)
+end)
 ```
 
-Values can be nil, booleans, numbers, strings and tables of them. Each data store
-is a JSON file: `%APPDATA%\RIFT\datastores\<game>\` when playing in the editor,
-`%APPDATA%\RIFT Games\<game>\datastores\` in a built game.
+`game:BindToClose(function)` (server Scripts) runs the function when the game shuts down: the window
+closes, the host stops or Play stops in the editor. Save everyone there, since PlayerRemoving may not get
+the chance. The bound functions run at the same time, may yield, and have 30 seconds in all, as in Roblox.
+
+```lua
+game:BindToClose(function()
+    for _, player in Players:GetPlayers() do
+        save(player)
+    end
+end)
+```
+
+- `DataStoreService:GetDataStore(name [, scope])` (scope "global" by default), `GetOrderedDataStore(name [, scope])`, `GetGlobalDataStore()`, `GetRequestBudgetForRequestType()`.
+- A DataStore: `GetAsync(key)` gives the value and its `DataStoreKeyInfo` (`Version`, `CreatedTime`, `UpdatedTime`, `:GetUserIds()`, `:GetMetadata()`); `SetAsync(key, value [, userIds])` gives the new version; `UpdateAsync(key, function(old, keyInfo) ... end)` (return nil to leave it as it is; a second return value sets the user ids) gives the new value and key info; `IncrementAsync(key [, delta [, userIds]])`; `RemoveAsync(key)` gives the old value; `ListKeysAsync([prefix [, pageSize]])` gives pages of `DataStoreKey` (`KeyName`).
+- An OrderedDataStore keeps whole numbers only, for leaderboards: `GetSortedAsync(ascending, pageSize [, minValue [, maxValue]])` gives `DataStorePages`: `GetCurrentPage()` is a list of `{ key = ..., value = ... }`, `IsFinished`, `AdvanceToNextPageAsync()`.
+
+```lua
+local wins = DataStoreService:GetOrderedDataStore("Wins")
+local pages = wins:GetSortedAsync(false, 10)
+for rank, entry in ipairs(pages:GetCurrentPage()) do
+    print(rank, entry.key, entry.value)
+end
+```
+
+Values can be nil, booleans, numbers, strings and tables of them (and, unlike Roblox, Vector3, Vector2 and
+Color3). Keys are whatever the script passes: `"Player_" .. player.UserId`, as in Roblox, keeps each player's
+data apart. Everything is saved on this computer, in one JSON file per data store:
+
+- a built game: `%APPDATA%\<game>\DataStores\` (saves from before 0.8, in `%APPDATA%\RIFT Games\<game>\datastores\`, are copied there once);
+- Play in the editor: `%APPDATA%\RIFT\datastores\<game>\`, and only with **Enable Studio Access to API Services** on in Game Settings > Security. Off (the default), every call fails with Roblox's `502` "Studio access to APIs is not allowed" error, so playtests never change saved data.
+
+Nothing is sent anywhere: a game that wants its saves online calls its own server with `HttpService` instead.
 
 ### HttpService
 
@@ -1322,14 +1482,19 @@ local anything = n :: any
 - `Instance.new("Script")` is not supported (code lives in files): clone a Script instead.
 - Reading or writing a member that does not exist is an error.
 - Only the classes listed above exist (no constraints, ...). MeshParts collide as their bounding box.
-- DataStores save to local files and never fail or throttle; `HttpService` has no network functions.
-- `game:Message`, `game:Win`, `game:Lose` and the global service shortcuts are RIFT additions.
+- DataStores save to local files and never throttle; `HttpService` has no network functions.
+- `game:Message` and the global service shortcuts are RIFT additions.
 - **Movers.** `LinearVelocity`, `AngularVelocity`, `VectorForce`, `Torque`, `LineForce`, `AlignPosition` and `AlignOrientation` work on `Attachment0` when it is set, otherwise on the part they are in. Their forces are in RIFT's units (a part weighs 100 times what it does in Roblox). `VectorForce`, `LinearVelocity` and `AngularVelocity` keep `RelativeTo = World` by default, as RIFT always had them (Roblox's VectorForce starts at Attachment0); `AngularVelocity` is in degrees a second. `AlignPosition` / `AlignOrientation` in TwoAttachment mode without an Attachment1 go to `Position` / `CFrame`.
 - **The older Body movers** (`BodyVelocity`, `BodyPosition`, `BodyGyro`, `BodyForce`, `BodyAngularVelocity`) take Roblox's numbers: RIFT scales their `MaxForce`, `MaxTorque`, `P`, `D` and `Force` by 100, so a script written for Roblox behaves the same.
 - `Weld` puts Part1 at `Part0.CFrame * C0 * C1:Inverse()` when it is made and whenever C0 or C1 change, then holds it; two parts in the same unanchored model (one inside the other) already move as one, and a Weld between them does not move them.
 - `ForceField` stops `TakeDamage` and explosions, but is not drawn yet. `UnreliableRemoteEvent` delivers every message, in order. An `Actor`'s scripts run one after another. `Mouse.KeyDown` / `KeyUp` only report keys that type a character. `TextBox.ReturnPressedFromOnScreenKeyboard` never fires (there is no on-screen keyboard). `Players:GetHumanoidDescriptionFromUserId` only knows the players in the game. `SoundService:SetListener` and `PlayLocalSound` work in LocalScripts. `TextChatService.OnIncomingMessage` must not wait: it runs before the message is shown.
 
 ## Examples
+
+The **Scripting Showcase** example (examples/ShowcaseOutpost, or Examples on the home screen) is a whole
+game built from scripts the way a Roblox developer would: server Scripts and ModuleScripts for saves,
+quests, the shop and building; a LocalScript with client modules for the HUD, dialog, menus, cutscenes and
+zones; Tools; RemoteEvents and RemoteFunctions; DataStores with `BindToClose`. Read it alongside this page.
 
 **Kill brick**
 
@@ -1406,9 +1571,9 @@ script.Parent.Touched:Connect(function(hit)
     local best = store:GetAsync("Best")
     if not best or t < best then
         store:SetAsync("Best", t)
-        game:Win("New record: " .. t .. " s!")
+        game:Message("New record: " .. t .. " s!", 5)
     else
-        game:Win("Finished in " .. t .. " s (record " .. best .. " s)")
+        game:Message("Finished in " .. t .. " s (record " .. best .. " s)", 5)
     end
 end)
 ```
@@ -1425,7 +1590,7 @@ box.FocusLost:Connect(function(enterPressed) print(box.Text, enterPressed) end)
 
 `ScrollingFrame`: `CanvasSize`, `CanvasPosition`, `ScrollBarThickness`.
 
-`UIListLayout`: `FillDirection`, `HorizontalAlignment`, `VerticalAlignment`, `SortOrder`, `Padding`. GUI objects have `LayoutOrder`.
+`UIListLayout`: `FillDirection`, `HorizontalAlignment` (`Enum.HorizontalAlignment`), `VerticalAlignment` (`Enum.VerticalAlignment`), `SortOrder`, `Padding` (a `UDim`, as in Roblox, or a `UDim2`). GUI objects have `LayoutOrder`.
 
 
 ## Samo Launcher accounts
@@ -1450,6 +1615,24 @@ end)
 
 **Safety.** A joining player's launcher gives it a ticket that works once, for five minutes; the host's launcher trades it for that player's public card, and the name, look and account come only from that card, never from what the joiner says. If the ticket can't be checked, a released RIFT refuses the join ("Couldn't check your Samo Launcher account"); a Debug build lets the player in as an unchecked guest under the name it asked for. Scripts can't change `Name`, `DisplayName` or `UserId`, and no script ever sees an email address, friends, roles, sanctions or a login token.
 
+
+### Friends, invites and joining
+
+A game started from Samo Launcher has its friends with it. **F2** opens the friends overlay: who is online, **Invite** while you host, **Join** on a friend hosting the same game, and a few messages with one friend. While a game hosts, the launcher shows friends that they can join it, and **Join** there (or on an invite message) starts the game and joins. Started any other way (by itself, from the editor, from a folder), a game has none of this, F2 does nothing, and nothing else changes: no game needs the launcher. `SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)` (or `All`) turns the overlay off.
+
+`SocialService` works from LocalScripts:
+
+```lua
+local social = game:GetService("SocialService")
+local player = game.Players.LocalPlayer
+if social:CanSendGameInviteAsync(player) then -- hosting, from the launcher
+    social:PromptGameInvite(player)           -- opens the overlay with the friends you can invite
+end
+```
+
+`CanSendGameInviteAsync` is `true` only while this player hosts a game the launcher started; a player who joined someone's game can't invite (friends join the host). `GameInvitePromptClosed` never fires yet.
+
+Games can also be opened with a link: `riftengine://play/<game>` starts a game installed through the launcher, and `riftengine://join/<game>/<address>` joins one. The launcher checks the game and the address first.
 
 ## Save files, settings and the mouse
 

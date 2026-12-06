@@ -5,6 +5,49 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.0
+
+- Removed character features that scripts do better, as in Roblox. Each has a ready-made script in Insert > Gameplay that goes into StarterCharacterScripts:
+  - `LedgeGrabEnabled` (StarterPlayer, Humanoid): the **Ledge Grab** LocalScript.
+  - `FallDamageEnabled`, `FallDamageMinSpeed`, `FallDamagePerSpeed`: the **Fall Damage** Script.
+  - `HealthRegenRate`, `HealthRegenDelay`: the **Health** Script, like Roblox's default Health script.
+  - `SprintEnabled`, `SprintSpeed` (StarterPlayer, Humanoid) and holding Shift to run: the **Sprint** LocalScript. Sprint is opt-in now: new places walk only.
+  - `CrouchEnabled`, `CrouchSpeed` and `Humanoid.Crouching`, with the C key: gone, with no script in their place.
+- Scenes saved with those settings load without warnings. If they used ledge grab, fall damage, health regeneration or sprinting, the matching script is added to StarterCharacterScripts with the old values as its attributes, so they play as before.
+- `game:Win` and `game:Lose` and their win/lose screen are gone. `game:Message` stays. `Player:Kick` still stops the game for that player with its message.
+- The Finish Line in Insert > Gameplay shows each player's time with `game:Message` instead of ending the game.
+- RiftPlayer's settings have no Sprint and Crouch keys any more, and the World Settings panel no longer shows a sprinting jump distance.
+- The default Animate script plays the run animation above 20 studs a second, so a sprint script that raises `WalkSpeed` runs.
+- `Humanoid.PlatformStand` works: the character stops walking, jumping and turning by itself and is moved only by physics and scripts, in the `PlatformStanding` state.
+- DataStoreService does what Roblox's does: `GetOrderedDataStore` with `GetSortedAsync` pages (leaderboards), `ListKeysAsync`, `GetGlobalDataStore`, scopes, and `DataStoreKeyInfo` (`Version`, `CreatedTime`, `UpdatedTime`, `GetUserIds`) from `GetAsync`, `UpdateAsync`, `IncrementAsync` and `RemoveAsync`. Roblox's limits and errors (keys and names up to 50 characters, values up to 4 MB, no functions or Instances), so `pcall` patterns work. Stores saved before keep working.
+- DataStores are saved on the player's computer, in `%APPDATA%\<game>\DataStores` for a built game (copied once from where 0.7 kept them). Files are written whole and then swapped in, so a crash can't leave half a save.
+- Play in the editor uses DataStores only with **Enable Studio Access to API Services** on, in Game Settings > Security (off by default), like Roblox Studio. Off, every DataStore call fails with Roblox's error, so playtests never touch saved data.
+- `Humanoid:SetStateEnabled` and `GetStateEnabled` work: a state that is off is never entered (Jumping, Climbing, Swimming, Running, Freefall, Dead; `ChangeState` too). Both work from the player's LocalScript and from the server. Non-player characters too.
+- Minimaps. A Camera made by a script is a camera of its own (before, setting one's CFrame or FieldOfView moved the player's view): put it in a ViewportFrame as its `CurrentCamera` and the frame shows its parts from there, and its `WorldToViewportPoint` works too. ViewportFrames with a narrow field of view see far enough for a map from high up.
+- New ready-made **Minimap** LocalScript (Toolbox or Insert > Gameplay; it goes into StarterPlayerScripts): the Workspace's `Map` folder from above, turning with the camera, with a marker for every part tagged `Waypoint`. SCRIPTING.md has a short example to build your own.
+- The home screen is in sections: Home shows a few recent projects, templates and examples, each with a link to its own page (Projects, Templates, Examples), and the Samo Launcher account, updates and guides at the side. One search box in the top bar searches the page that is open. Templates installed from Samo Launcher are with the templates, not the examples.
+- The Esc menu is made of parts: a Players page (online), **Reset Character** (pressed twice, as in Roblox), and buttons a game adds with `MainMenu:AddButton(name, text, callback)` (RIFT). `StarterGui:SetCore("ResetButtonCallback", false or a BindableEvent)` works like Roblox's, and `SetCoreGuiEnabled(PlayerList, false)` also hides the Players page.
+- Samo Launcher, more: a game started from the launcher knows which game it is (the launcher's token says so), and with that:
+  - **F2** opens a friends overlay: friends online, **Invite** while hosting, **Join** a friend hosting the same game, and short messages.
+  - While a game hosts, friends see in the launcher that they can join it; Join there starts the game and joins.
+  - `SocialService:PromptGameInvite` and `CanSendGameInviteAsync` work (from LocalScripts).
+  - `riftengine://play/<game>` and `riftengine://join/<game>/<address>` links open games through the launcher.
+  - None of it is needed: a game started any other way works as before, and F2 does nothing.
+- The editor can hand a crash report and its crash dump to Samo Launcher, which asks before sending them (Preferences > Updates, off by default). Otherwise the GitHub issue as before.
+- New example, **Scripting Showcase**: an outpost on a canyon rim and four zones to drive out to (a low-gravity crater, a windy ridge, frozen falls, a mine lit by its fires). Scan samples, sell them, buy tools, build onto the outpost, string ziplines, and it saves. Solo or co-op, about 18 minutes, and every system is a script to read, laid out as a Roblox game would be (server Scripts, a LocalScript and ModuleScripts, remotes, tools, DataStores).
+- `game:BindToClose(function)` (server): runs when the game shuts down, so a game can save everyone. The functions run together, may yield (`DataStore` calls, `task.wait`), and have 30 seconds in all, as in Roblox.
+- `ProximityPromptService` fires `PromptTriggered`, `PromptTriggerEnded`, `PromptButtonHoldBegan`, `PromptButtonHoldEnded`, `PromptShown` and `PromptHidden` for every prompt, so one script can handle them all.
+- `workspace:ApplyWorldPreset(name)` (RIFT): applies a World Settings preset, built in or the game's own `presets/<name>.riftpreset`. From a Script it changes everyone's world; from a LocalScript only that player's.
+- Setting `workspace.Gravity` in a LocalScript changes how that player's character falls and jumps, as in Roblox, where each client moves its own character (a low-gravity room for one player).
+- `UIListLayout` takes Roblox's `Enum.HorizontalAlignment` and `Enum.VerticalAlignment`, and a `UDim` for `Padding`.
+- `Workspace.GravityDirection` (RIFT): which way gravity pulls. Characters stand against it, on ceilings and walls: they walk, jump, climb steps and turn their camera the same as on the ground, and turn over smoothly when it changes. From a Script it is everyone's gravity, loose parts too; from a LocalScript it is only that player's character, like `workspace.Gravity`. Online, everyone sees a player upside down.
+- `Humanoid.FloorMaterial` works: the material under the character's feet (a part's, or the terrain's), `Air` while jumping, falling, swimming or climbing.
+- The Scripting Showcase's crater has real gravity-flip pads: step on a violet pad and you fall up onto the underside of the rock over it, walk about up there, and the pink pad turns you back. Its Grapple puts you on top of the pillar, its waterfall is scrolling Beams, and the ice is slippery without crampons.
+- Caves are dark. Under terrain there is no sky light and no outdoor ambient (`Lighting.OutdoorAmbient` lights only what is open to the sky), so a cave is lit by its own lights, and auto exposure brightens a dark place only part of the way.
+- Terrain: each `SurfaceAppearance` for a terrain material changes only that material, as a Roblox MaterialVariant does (before, it changed every material of its group). Up to four per place.
+- Fixed: the toolbox Car and Go Kart had their steering and suspension attachments facing the wrong way (and a load warning).
+- The F2 friends overlay's buttons line up.
+
 ## 0.7.10
 
 - Ragdolls. With `RagdollOnDeath` on (StarterPlayer or Humanoid; off by default), a character that dies falls limp on ball-socket joints with limits per joint, in one piece, instead of falling apart. R15 and R6, and everyone online sees it. Hats still fall off.
