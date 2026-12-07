@@ -5,6 +5,10 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.2
+
+- Scripting Showcase: the flag stood right by the spawn and filled the top left of the player's first view; it is now at the pad's far corner, past the shelter. The ridge's steep faces are Rock, not Sandstone.
+
 ## 0.8.1
 
 - Graphics redone to work like Roblox's. Every machine lights a place the same way, and the quality presets change only what it costs (shadow resolution, how far things are drawn, resolution), never the look. Low and Ultra now give the same picture.
