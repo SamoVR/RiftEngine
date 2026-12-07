@@ -333,7 +333,9 @@ everything inside it.
 
 **Lighting**: `ClockTime` (0-24, moves the sun; `:GetSunDirection()` and `:GetMoonDirection()` say where it is), `Brightness`, `SunColor`,
 `GlobalShadows`, `SoftShadows` (three cascades out to 600 studs with soft edges), `Ambient`, `SkyColor`, `HorizonColor`, `ExposureCompensation`,
-`FogColor`, `FogStart`, `FogEnd`; and `HDR`, `AmbientOcclusion` (with `AmbientOcclusionStrength`, `AmbientOcclusionRadius`), `ScreenSpaceReflections`. All can be turned off, and the player can turn them off on their machine too.
+`FogColor`, `FogStart`, `FogEnd`, `EnvironmentDiffuseScale` (light from the sky itself), `EnvironmentSpecularScale` (how much shiny things show the sky), and `Technology` (`Enum.Technology`: `ShadowMap`, the default for new places, gives soft sun shadows; `Future` adds highlights from point and spot lights; `Voxel`, `Compatibility` and `Legacy` draw hard shadows). Since 0.8.1 every place is lit one way, as Roblox lights it. The extras are off unless a game turns them on: `HDR`, `AmbientOcclusion` (with `AmbientOcclusionStrength`, `AmbientOcclusionRadius`), `ScreenSpaceReflections`; and bloom only glows from Neon. The player can turn them off on their machine too.
+
+**Sky** (in Lighting): `SkyboxBk`, `SkyboxDn`, `SkyboxFt`, `SkyboxLf`, `SkyboxRt`, `SkyboxUp` are six pictures that make the sky (any left empty: the drawn sky shows there); `CelestialBodiesShown` draws the sun and the moon; `SunAngularSize` (21) and `MoonAngularSize` (11) are how big they look in degrees; `StarCount` (3000) is how many stars there are at night. Below the horizon the sky is haze, never black.
 
 **Post effects** are objects in Lighting; scripts change them like anything else, and `Enabled` turns each off:
 
@@ -922,6 +924,10 @@ frictions multiplied; they bounce with the larger elasticity. Only Rubber bounce
 Terrain grips with `Workspace.TerrainFriction`, whatever its material. Characters walk the same on every
 material: these are for loose parts.
 
+#### MaterialService and MaterialVariant
+
+A **MaterialVariant** is a look for one material: `BaseMaterial`, `ColorMap`, `NormalMap`, `RoughnessMap`, `MetalnessMap` (pictures in the project's assets) and `StudsPerTile` (how many studs one repeat covers, 10). Put it in **MaterialService**. A part uses it when its `MaterialVariant` is the variant's name and its `Material` is the variant's `BaseMaterial`; the part's `Color` tints the pictures. To give every part and terrain cell of a material the look, set `MaterialService.<Material>Name` (for example `MaterialService.GrassName = "MyGrass"`). A SurfaceAppearance on a part wins over a variant. New places from the Baseplate template draw the plate's grid with a variant called Baseplate.
+
 ### Models
 
 `MeshPart.MeshId` is a model file, or one mesh in it (`assets/rocks.gltf#2`).
@@ -1123,10 +1129,12 @@ A minimap is a ViewportFrame with a copy of the map in it, a camera high above l
 -- A LocalScript in StarterPlayerScripts
 local player = game:GetService("Players").LocalPlayer
 local gui = Instance.new("ScreenGui")
+gui.IgnoreGuiInset = true -- it places itself from the screen's corner
 gui.Parent = player:WaitForChild("PlayerGui")
 local view = Instance.new("ViewportFrame")
 view.Size = UDim2.fromOffset(200, 200)
-view.Position = UDim2.new(1, -216, 0, 16)
+view.AnchorPoint = Vector2.new(1, 1)
+view.Position = UDim2.new(1, -16, 1, -16) -- bottom right: clear of the chat and the player list
 view.Parent = gui
 local camera = Instance.new("Camera")
 camera.FieldOfView = 10
@@ -1155,9 +1163,17 @@ ScreenGui with `ResetOnSpawn = false` keeps its copy across respawns). Change th
 GUI from a LocalScript inside the ScreenGui (`script.Parent`) or through
 `player.PlayerGui`; the server can change PlayerGui too and it replicates.
 
+The top 36 pixels of the screen are the top bar: the health bar is there, and the chat starts just under it.
+A ScreenGui starts under the top bar (`IgnoreGuiInset = false`, the same as `ScreenInsets = CoreUISafeInsets`),
+as in Roblox; `GuiService:GetGuiInset()` returns `Vector2.new(0, 36), Vector2.zero`. Set `IgnoreGuiInset = true`
+(`ScreenInsets = None`) for anything that covers the whole screen (fades, menus, a vignette) or places itself from
+the screen's edges (a crosshair, which must sit where the camera aims; a HUD in the corners). `TopbarSafeInsets`
+puts a ScreenGui in the top bar's strip. Keep game HUDs clear of the chat (top left), the player list (top right,
+under the health bar) and the backpack (bottom middle).
+
 | Class | |
 |---|---|
-| `ScreenGui` | `Enabled`, `DisplayOrder`, `ResetOnSpawn` |
+| `ScreenGui` | `Enabled`, `DisplayOrder`, `ResetOnSpawn`, `IgnoreGuiInset`, `ScreenInsets`, `SafeAreaCompatibility` |
 | `Frame` | Rectangle |
 | `TextLabel`, `TextButton` | + `Text`, `TextColor3`, `TextSize`, `TextScaled`, `Font`, `TextTransparency`, `TextStrokeColor3`, `TextStrokeTransparency`, `TextXAlignment`, `TextYAlignment`, `TextWrapped` |
 | `ImageLabel`, `ImageButton` | + `Image`, `ImageColor3`, `ImageTransparency`, `ScaleType` (Stretch, Fit, Crop) |

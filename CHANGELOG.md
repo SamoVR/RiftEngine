@@ -5,6 +5,28 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.1
+
+- Graphics redone to work like Roblox's. Every machine lights a place the same way, and the quality presets change only what it costs (shadow resolution, how far things are drawn, resolution), never the look. Low and Ultra now give the same picture.
+- `Lighting.Technology` (Voxel, Compatibility, ShadowMap by default, Future) and `EnvironmentDiffuseScale` / `EnvironmentSpecularScale`, as in Roblox. Future adds highlights from point and spot lights.
+- The expensive extras are the game's choice, and all are off until a game turns them on in Lighting: `AmbientOcclusion`, `ScreenSpaceReflections`, `PlanarReflections` (mirror floors and water), `VolumetricLighting`, `AutoExposure`, `TemporalAntiAliasing` and `Tessellation`. Places that saved one of them on keep it. RiftPlayer's and the editor's settings can still turn them off on a slow machine.
+- Only Neon parts and a `BloomEffect` glow. Bright sunlit white no longer blooms, and the picture is less washed out.
+- Fixed: white or black blocks that could appear after a bad frame (NaN guards in the temporal blend and the bloom); white minimaps and over-bright ViewportFrames; textures on the ground missing on some presets; Grass too bright and saturated; terrain materials with their own hard-coded shine.
+- New `Sky` (in Lighting): six pictures, `SkyboxBk`/`Dn`/`Ft`/`Lf`/`Rt`/`Up`, which also light the world, with `CelestialBodiesShown`, `StarCount`, `SunAngularSize` and `MoonAngularSize`.
+- New `MaterialService` and `MaterialVariant`: textures (`ColorMap`, `NormalMap`, `RoughnessMap`, `MetalnessMap`, `StudsPerTile`) for a material. A part uses one by name with `BasePart.MaterialVariant`, or every part and the terrain of a material do through `MaterialService.<Material>Name`, as in Roblox.
+- The sky below the horizon is the horizon's haze, never the black of a dark Ambient.
+- Rooms built of parts with a roof get no light from the sky inside, as caves in the terrain don't.
+- `ScreenGui.ScreenInsets` and `SafeAreaCompatibility`, as in Roblox; `IgnoreGuiInset` is ScreenInsets said another way. The chat sits under the top bar. Every ScreenGui RIFT ships (examples, Toolbox, docs) was checked: HUDs no longer sit under the chat, the player list or the backpack.
+- Names come from the platform only. The editor's Join box and RiftPlayer's Your name box are gone, and so are `--name` and the saved name. Guests in a Debug build are Guest 1, Guest 2 and so on.
+- The editor has a **Command Bar** under the Output panel: Lua run on the scene being edited (up to 16,000 characters at a time), with the plugin API plus `rift.terrain` (`fillBlock`, which can be turned, `fillBall`, `fillCylinder`, `fill`, `replace`, `seaLevel`, `clear`, `brush` for the Terrain Editor's brushes, and `top` for the ground's height under a point), `rift.find`, `rift.children`, `rift.clone` (one instance or several together), `rift.destroy` and `rift.select`. Up and Down recall what was typed. Ctrl+Z undoes a change; all the terrain edits of one run are one undo step.
+- The Terrain Editor has a **Region** tab: set a box by numbers or around the selection, then Fill it, Replace one material with another, fill what is empty with water (Sea Level), or Clear it.
+- Workspace.GravityDirection now applies to NPCs too: they fall that way and walk on what has become the floor. Climbing and swimming go against gravity, whichever way it pulls.
+- New Baseplate projects look like Roblox's Baseplate: a 2048-stud grey plate with an 8-stud grid (a MaterialVariant you can change), a Sky and an Atmosphere.
+- Every material has relief, as Roblox's do: bricks stand out of their mortar, plank seams and slate plates are sunken, cobbles are domed. On parts and on terrain.
+- The Terrain Editor's Region box is drawn in the 3D view while the Region tab is open.
+- The bundled examples are re-lit for the new lighting: the Canyon's floor is no longer black in shade, Crystal Isles' pond is blue, and the rest use OutdoorAmbient.
+- Scripting Showcase rebuilt in the editor's Command Bar (the steps are in tools/showcase_rebuild): new terrain for the rim, the crater, the ridge, the frozen falls and the mine; a more lived-in outpost (water tower, fence, crates, barrels, solar panels, bunks); crystals in the crater, cairns on the ridge, a fishing hut on the ice, rails and lanterns in the mine. The waterfall is no longer see-through, and the lighting is the default.
+
 ## 0.8.0
 
 - Removed character features that scripts do better, as in Roblox. Each has a ready-made script in Insert > Gameplay that goes into StarterCharacterScripts:

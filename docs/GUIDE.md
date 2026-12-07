@@ -238,8 +238,8 @@ in the Esc menu of a built game.
 
 Good scans do most of the work: free ones are at polyhaven.com and ambientcg.com.
 
-1. In **Lighting**, tick **RealisticLighting** and **AutoExposure**, and insert an **Atmosphere** (Insert > Objects). Keep HDR on.
-2. Import a glTF model as a MeshPart: it brings its own textures. Or insert a **Surface Appearance** into a part and fill in its maps, with **TextureScale** set to the studs one repeat should cover.
+1. In **Lighting**, insert an **Atmosphere** (Insert > Objects) and, if you like, tick the extras the game should have: **AutoExposure**, **AmbientOcclusion**, **ScreenSpaceReflections**, **VolumetricLighting**. They are off by default, as in Roblox. A **Sky** with six pictures replaces the sky. Keep HDR on.
+2. Import a glTF model as a MeshPart: it brings its own textures. Or insert a **Surface Appearance** into a part and fill in its maps, with **TextureScale** set to the studs one repeat should cover. For a look many parts share, put a **MaterialVariant** in **MaterialService**, and name it in each part's **MaterialVariant**, or in MaterialService's **<Material>Name** for all parts of that material.
 3. For terrain, put a Surface Appearance under **Terrain** for each group of materials you use. There are four: soil (Grass, Ground, Mud), sand (Sand, Snow, Salt), rock (Rock, Slate, Basalt and the rest) and sandstone (Sandstone, Limestone). **Displacement** gives it real relief up close.
 4. Insert a **Scatter** under Terrain for plants and stones: a model, a material to grow on, and how many.
 5. Set **Terrain.WaterFlow** to make rivers run.
@@ -446,7 +446,9 @@ only the world and what happens in it. Up to 32 players can join.
 **In the editor**, on the ribbon's Test tab, in the **Online** group:
 
 - **Host**: choose a port (53640 unless you change it) and press **Start hosting**. The game starts, and others can join until you press Stop.
-- **Join**: type the address, and a name if you like, and press **Join**. Open the same project first.
+- **Join**: type the address and press **Join**. Open the same project first.
+
+Nobody types a name: everyone is named by their Samo Launcher account (the host checks it). A game a launcher didn't start can still host and play; a Debug build lets players without an account in as guests, named "Guest 1", "Guest 2" and so on by the host.
 
 **In a built game**: press Esc and open **Online**. Host restarts the game for
 everyone to join; Join takes an address like `192.168.1.20`, or `192.168.1.20:53641`
@@ -459,7 +461,6 @@ and the game keeps running when its window is minimized.
 MyGame.exe --host [port]
 MyGame.exe --join <address[:port]>
 MyGame.exe --server [port]
-MyGame.exe --name <your name>
 ```
 
 `--server` is a dedicated server: no window of its own beyond a console showing
@@ -601,4 +602,8 @@ rift.button("Make a tower", function()
 end)
 ```
 
-`rift.selected()`, `rift.create(class, parent)`, `rift.get(id, property)`, `rift.set(id, property, value)` and `rift.print(...)` are there. Plugins have no files or programs, and everything they do can be undone. Only install ones you trust.
+`rift.selected()`, `rift.create(class, parent)`, `rift.get(id, property)`, `rift.set(id, property, value)`, `rift.find("Workspace.Model.Part")`, `rift.children(id)` and `rift.print(...)` are there. Enum properties take a name: `rift.set(id, "Material", "DiamondPlate")`. Plugins have no files or programs, and everything they do can be undone. Only install ones you trust.
+
+### Command Bar
+
+The line under the Output panel runs Lua on the place you are editing, with the same `rift` functions as plugins (`print` too), and up to 10 seconds per command. Up and Down bring back what you typed. Each command is one undo step. `rift.terrain` changes terrain: `fillBlock(centre, size, material)`, `fillBall(centre, radius, material)`, `fillCylinder(centre, height, radius, material)`, `fill(low, high, material)`, `replace(low, high, from, to)`, `seaLevel(low, high)` and `clear()`; points are `{ x =, y =, z = }` in studs and materials are names (`"Rock"`, `"Air"`). The Terrain Editor's **Region** tab does the same with a box you type or take from the selection: Fill, Replace, Sea Level and Clear.
