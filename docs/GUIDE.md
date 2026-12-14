@@ -551,7 +551,15 @@ RiftPlayer --check "C:\\My Game"                 syntax errors and missing scrip
 RiftPlayer --check script.lua                    one file
 RiftPlayer "C:\\My Game" --run-for 30              plays for 30 seconds and quits (exit code 2 if a script had an error)
 RiftPlayer "C:\\My Game" --run-for 30 --screenshot shot.png
+RiftPlayer "C:\\My Game" --screenshot-at 2:door.png --screenshot-at 8.5:roof.png
+RiftPlayer "C:\\My Game" --size 1280x720 --windowed --no-pause-on-blur
+RiftPlayer "C:\\My Game" --run-for 10 --fixed-timestep 60
 ```
+
+- `--screenshot-at <seconds>:<file>` takes a picture at that moment; give it as often as you like. The game quits after the last one unless `--run-for` is longer.
+- `--size <width>x<height>` (or `--width` and `--height`) sets the window's size, `--windowed` or `--fullscreen` how it opens. Nothing is saved to the player's settings.
+- `--no-pause-on-blur` keeps the game going when another window is in front.
+- `--fixed-timestep [rate]` moves the game on by exactly 1/rate of a second every frame (60 if left out), however long the frame took, so the same run gives the same times on any machine.
 
 What scripts print goes to the console. From PowerShell, end the line with `| Out-Host` so that it waits for the end.
 A game's `print` and `warn` lines also go to its log file, in `%APPDATA%\\RIFT Games\\<name>\\logs`.

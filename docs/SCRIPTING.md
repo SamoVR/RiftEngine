@@ -302,7 +302,8 @@ parent.
 | `CustomPhysicalProperties`, `Density`, `Friction`, `Elasticity` | off: as its Material (see [Materials](#materials)) |
 | `Velocity` (= `AssemblyLinearVelocity`), `AngularVelocity` (degrees/s), `AssemblyAngularVelocity` (radians/s) | Runtime |
 | `Enabled` | SpawnLocation: can players spawn here |
-| `MeshId` | MeshPart: the model file (.obj, .gltf, .glb) |
+| `MeshId` | MeshPart: the model file (.obj, .gltf, .glb). The first one gives a part that still has its default size the model's own size |
+| `MeshSize` | MeshPart, read-only Vector3: the size the model was made in, in studs |
 
 Methods: `:GetTouchingParts()`, `:ApplyImpulse(v)`, `:ApplyAngularImpulse(v)`,
 `:GetMass()`, `:GetPivot()`, `:PivotTo(cframe)`, `:GetBoundingBox()`. Events:
@@ -750,6 +751,7 @@ track.Stopped:Wait()
 
 - **AnimationId**: a `.anim` file saved by the Animation Editor (`assets/animations/Name.anim`), one of the engine's (`engine:animations/walk.anim`, `run`, `idle`, `jump`, `fall`, `swim`, `toolnone`), or a KeyframeSequence in the game: `game:GetService("KeyframeSequenceProvider"):RegisterKeyframeSequence(kfs)` returns an id for it.
 - **AnimationTrack**: `:Play([fadeTime, weight, speed])`, `:Stop([fadeTime])`, `:AdjustSpeed(speed)`, `:AdjustWeight(weight [, fadeTime])`, `:GetTimeOfKeyframe(name)`, `:GetMarkerReachedSignal(name)`; `Animation`, `IsPlaying`, `Length`, `Looped`, `Priority`, `Speed`, `TimePosition`, `WeightCurrent`, `WeightTarget`; events `Stopped`, `Ended` (after the fade out), `DidLoop`, `KeyframeReached(name)`.
+- **Animations in a model file**: `AnimationId` can also be a `.glb` or `.gltf` file, for the first animation in it, or `assets/robot.glb#Walk` (its name) or `#2` (its number, from 0). It bends every MeshPart of the model that uses a file with the same skeleton (skins, or plain moving nodes, matched by name), and turns the Motor6Ds whose `Part1` is named after a node. No Motor6D is needed: a Model with an AnimationController and one MeshPart plays. Such a track has priority Action and does not loop until you set `Looped`. Morph targets are not played, and the part still collides in its rest pose.
 - **Animator**: `:LoadAnimation(animation)`, `:GetPlayingAnimationTracks()`, event `AnimationPlayed(track)`. `Humanoid:LoadAnimation` works too.
 - **Priority** (`Enum.AnimationPriority`): `Core` < `Idle` < `Movement` < `Action` < `Action2..4`. On each joint the highest priority playing wins; tracks of the same priority mix by weight. The default walk and run are Core, so anything you play goes over them.
 - **Motor6D**: `Part0`, `Part1`, `C0`, `C1`, `Transform` (what animations set); `Part1 = Part0 * C0 * Transform * C1:Inverse()`. Animations name their poses after the Part1 (`"Right Arm"`).
@@ -786,7 +788,8 @@ humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
 ## Effects
 
 An **Attachment** is a point on a part (`Position` and `Orientation` in the
-part's own space, `WorldPosition` in the world). Effects use them:
+part's own space; `WorldPosition`, `WorldOrientation`, `WorldCFrame`, `Axis`, `SecondaryAxis`,
+`WorldAxis` and `WorldSecondaryAxis` can be read and set too). Effects use them:
 
 - **ParticleEmitter**: in a part, particles come out of the face named by `EmissionDirection` (anywhere on it); in an Attachment, out of its point. `Rate` per second, `Lifetime` and `Speed` (NumberRange), `SpreadAngle`, `Acceleration`, `Drag`, `Rotation` / `RotSpeed`, and over each particle's life `Color` (ColorSequence), `Size` and `Transparency` (NumberSequence). `LightEmission` 1 makes them add light (fire, magic), `LockedToPart` moves them with the part, `Texture` is an image (without one: a soft round dot). `:Emit(n)` sends out n at once (also with `Enabled` off), `:Clear()` removes them all.
 - **Beam**: a band from `Attachment0` to `Attachment1`, bent along each attachment's X axis by `CurveSize0` / `CurveSize1`, `Width0` / `Width1`, `Segments`, `FaceCamera`, and along its length `Color` and `Transparency`. A `Texture` repeats with `TextureMode` / `TextureLength` and scrolls with `TextureSpeed`.
@@ -819,7 +822,7 @@ fires unless `CanTouch` is false).
 ```lua
 part:ApplyImpulse(Vector3.new(0, 500, 0))   -- mass x velocity change
 print(part:GetMass())
-part.AssemblyLinearVelocity = Vector3.new(0, 30, 0)
+part.AssemblyLinearVelocity = Vector3.new(0, 30, 0) -- and of everything welded to it
 ```
 
 **Touched** fires when another part starts touching this one (resting contact
@@ -933,6 +936,10 @@ A **MaterialVariant** is a look for one material: `BaseMaterial`, `ColorMap`, `N
 `MeshPart.MeshId` is a model file, or one mesh in it (`assets/rocks.gltf#2`).
 `MeshPart.CollisionFidelity` is what it collides as: 0 its box, 1 a convex hull around it,
 2 its exact shape (anchored parts only).
+
+Colours painted on the vertices of a .glb or .gltf (`COLOR_0`) show, multiplied by the part's `Color` and
+texture: leave `Color` white to see them as they were painted. Pictures packed inside a .glb are not read yet:
+export them next to it (.gltf), or set the part's `Texture`.
 
 ### Constraints
 
@@ -1175,8 +1182,8 @@ under the health bar) and the backpack (bottom middle).
 |---|---|
 | `ScreenGui` | `Enabled`, `DisplayOrder`, `ResetOnSpawn`, `IgnoreGuiInset`, `ScreenInsets`, `SafeAreaCompatibility` |
 | `Frame` | Rectangle |
-| `TextLabel`, `TextButton` | + `Text`, `TextColor3`, `TextSize`, `TextScaled`, `Font`, `TextTransparency`, `TextStrokeColor3`, `TextStrokeTransparency`, `TextXAlignment`, `TextYAlignment`, `TextWrapped` |
-| `ImageLabel`, `ImageButton` | + `Image`, `ImageColor3`, `ImageTransparency`, `ScaleType` (Stretch, Fit, Crop) |
+| `TextLabel`, `TextButton` | + `Text`, `TextColor3`, `TextSize`, `TextScaled`, `Font`, `FontFace`, `TextTransparency`, `TextStrokeColor3`, `TextStrokeTransparency`, `TextXAlignment`, `TextYAlignment`, `TextWrapped` |
+| `ImageLabel`, `ImageButton` | + `Image`, `ImageColor3`, `ImageTransparency`, `ScaleType` (Stretch, Fit, Crop), `ImageRectOffset` and `ImageRectSize` (Vector2, in the picture's pixels: show only that piece of it, for a sprite sheet; a size of 0 shows all) |
 | `UIGradient` | Inside an element: shades its background, text and image. `Color` (ColorSequence), `Transparency` (NumberSequence), `Rotation` (0 left to right, 90 top to bottom), `Offset`, `Enabled` |
 | `BillboardGui` | GUI floating over a part, always facing the camera. `Adornee`, `Size` (Scale in studs, Offset in pixels), `StudsOffset`, `StudsOffsetWorldSpace`, `AlwaysOnTop`, `MaxDistance`, `Enabled` |
 | `ViewportFrame` | GUI that shows the parts inside it through its own Camera, in front of the game. `CurrentCamera` (or the first Camera inside), `Ambient`, `LightColor`, `LightDirection`, `ImageColor3`, `ImageTransparency`. Nothing in it has physics. See the FPS Range example for a first-person weapon built on it. |
@@ -1190,6 +1197,8 @@ Every element has `Position` and `Size` (UDim2), `AnchorPoint` (Vector2),
 `BorderColor3`.
 
 - **Font** (`Enum.Font`) takes Roblox's names so scripts carry over: `Gotham`, `GothamMedium`, `GothamBold`, `GothamBlack` (the heaviest), `SourceSans`, `SourceSansSemibold`, `SourceSansBold`, `Arial`, `ArialBold` and `Code` (monospaced).
+- **FontFace** takes a `Font`: `Font.new("assets/fonts/Title.ttf")` draws the text with a .ttf or .otf file of your game's, with accents and every other letter the file has. `Font.new` with a built-in family, `Font.fromEnum` and `Font.fromName` choose one of the fonts above by `Enum.FontWeight`. In the editor, the same file is the element's **FontFile**. `TextService:GetTextSize` still measures as if it were Gotham.
+- A **Frame** (or any element) made now lets its children hang over its edges unless `ClipsDescendants` is on, as in Roblox; a ScrollingFrame always starts with it on. Elements saved by 0.8.2 and before keep clipping.
 - **TextScaled** makes the text as large as fits the element (up to 100); **TextStrokeTransparency** 0 draws a solid outline in `TextStrokeColor3`.
 - **BillboardGui** and **SurfaceGui** put GUI in the world. Put one inside a part (or set its `Adornee` to a part, e.g. from PlayerGui) and give it elements like a ScreenGui. A BillboardGui hides behind walls unless `AlwaysOnTop`; a SurfaceGui is drawn on the face like paint, and its buttons can be clicked in the game.
 
@@ -1382,6 +1391,7 @@ unary `-`, `==`.
 | | |
 |---|---|
 | `CFrame.new()`, `CFrame.new(pos)`, `CFrame.new(x, y, z)`, `CFrame.new(pos, lookAt)`, `CFrame.new(x, y, z, r00 ... r22)` | |
+| `CFrame.new(x, y, z, qX, qY, qZ, qW)` | from a quaternion |
 | `CFrame.lookAt(pos, target [, up])` | |
 | `CFrame.Angles(rx, ry, rz)` = `fromEulerAnglesXYZ`, `fromEulerAnglesYXZ`, `fromOrientation`, `fromAxisAngle(axis, angle)` | radians |
 | `CFrame.identity` | |
@@ -1448,6 +1458,8 @@ accept the item's name as a string (`part.Material = "Neon"`).
 | `ScaleType` | Stretch, Fit, Crop |
 
 ## Lua libraries and limits
+
+`string.upper` and `string.lower` change only A to Z, as in Roblox. For other letters (á, č, ř, д) RIFT has `utf8.upper(text)` and `utf8.lower(text)`.
 
 Available: `math`, `string`, `table`, `utf8`, `coroutine`, and from `os` only the
 time functions (`os.time`, `os.clock`, `os.date`, `os.difftime`). Not available:

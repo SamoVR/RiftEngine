@@ -5,6 +5,32 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.3
+
+Fixes and gaps found while building a Teardown-like game in RIFT.
+
+- **Physics: cars steer, and what is joined stays joined.** Every joint in the world used to be made anew whenever any part was added or removed, so hinges lost their angle and motors their push many times a second in a game that spawns debris. Joints are now kept, and only the ones that changed are made. A Servo starts from the angle its hinge is at; changing a motor's speed or target no longer remakes it.
+- Parts joined by WeldConstraints never push each other apart, and keep the place they were welded at. Welded wheels, doors and cargo no longer lag behind or fly off a turning body.
+- A speed, a mover or a CFrame given to one part is the whole welded assembly's, as in Roblox. A car with a light root part and its weight welded on now turns; only the light part was pushed before, and the rest pulled it back.
+- A light part between two heavy ones (a steering hub between a car and its wheel) no longer folds under the weight.
+- `BodyAngularVelocity`, `AngularVelocity` and the other turning movers turn a part that stands on the ground at the speed asked for, when their torque is enough to beat the friction.
+- **Animations from .glb and .gltf files.** `Animation.AnimationId = "assets/robot.glb#Walk"` plays on an Animator, on skinned MeshParts and on models of separate parts. No Motor6D is needed.
+- **Vertex colours** of .glb and .gltf models (`COLOR_0`) show.
+- **Your own fonts**: `FontFace = Font.new("assets/fonts/Title.ttf")` (.ttf or .otf), or FontFile in Properties.
+- `ImageRectOffset` and `ImageRectSize` work: one picture can hold many icons.
+- The first model put on a MeshPart that still has its default size gives the part the model's size, in scripts and in Properties as when a model is dragged in. New `MeshPart.MeshSize` says that size.
+- Skinned models stand in their skeleton's rest pose, as in other programs, rather than in the raw positions of their mesh. A few models may turn or change size.
+- `Attachment.Orientation`, `WorldOrientation`, `WorldCFrame`, `Axis` and `SecondaryAxis` (and their world versions) can be set by scripts.
+- `CFrame.new(x, y, z, qX, qY, qZ, qW)`.
+- New GUI elements do not clip their children, as in Roblox (`ClipsDescendants` is off, except on a ScrollingFrame). Elements in saved scenes look as they did.
+- `utf8.upper` and `utf8.lower` change letters with accents too; `string.upper` keeps to A to Z, as in Roblox.
+- Scripts saved with a byte order mark (by some Windows editors) load.
+- Surfaces a few hundredths of a stud apart no longer flicker through each other in the distance (graphics cards with OpenGL 4.5). Surfaces in exactly the same place still do, as in Roblox.
+- Smoke, fire and explosions cost the processor less in places with many parts: the parts around the smoke are looked for five times a second, not at every step.
+- Built games are smaller: the files in a .riftgame are compressed with zstd instead of zlib (models about 40% smaller, mesh data 30%, uncompressed WAV sounds 25%). Games built with earlier versions still run.
+- Smoke and fire no longer depend on the order the graphics card happens to work in: parts of the smoke read their neighbours while those were being worked out.
+- **RiftPlayer for testing**: `--size 1280x720`, `--windowed`, `--fullscreen`, `--no-pause-on-blur`, `--fixed-timestep [rate]` and `--screenshot-at 2.5:shot.png` (as often as you like).
+
 ## 0.8.2
 
 - Scripting Showcase: the flag stood right by the spawn and filled the top left of the player's first view; it is now at the pad's far corner, past the shelter. The ridge's steep faces are Rock, not Sandstone.

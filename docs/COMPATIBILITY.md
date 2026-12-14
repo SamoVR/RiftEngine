@@ -212,8 +212,8 @@ So that a game carries on: these can be read and set, or called, without an erro
 - **GuiObject**: Active, AutomaticSize, NextSelectionDown, NextSelectionLeft, NextSelectionRight, NextSelectionUp, Selectable, SelectionImageObject, SelectionOrder
 - **Highlight**: DepthMode
 - **Humanoid**: AutomaticScalingEnabled, DisplayDistanceType, EvaluateStateMachine, HipHeight, WalkToPart, WalkToPoint
-- **ImageButton**: HoverImage, ImageRectOffset, ImageRectSize, PressedImage, SliceCenter, SliceScale, TileSize
-- **ImageLabel**: ImageRectOffset, ImageRectSize, SliceCenter, SliceScale, TileSize
+- **ImageButton**: HoverImage, PressedImage, SliceCenter, SliceScale, TileSize
+- **ImageLabel**: SliceCenter, SliceScale, TileSize
 - **Lighting**: ColorShift_Bottom, ColorShift_Top, EnvironmentDiffuseScale, EnvironmentSpecularScale
 - **MeshPart**: TextureID
 - **Model**: LevelOfDetail, ModelStreamingMode, WorldPivot
@@ -229,8 +229,8 @@ So that a game carries on: these can be read and set, or called, without an erro
 - **StarterGui**: ResetPlayerGuiOnSpawn, ScreenOrientation, ShowDevelopmentGui
 - **StarterPlayer**: AutoJumpEnabled, DevComputerCameraMode, DevComputerMovementMode, EnableMouseLockOption, LoadCharacterAppearance
 - **Terrain**: WaterReflectance
-- **TextBox**: CursorPosition, FontFace, LineHeight, MaxVisibleGraphemes, MultiLine, RichText, SelectionStart, TextEditable, TextTruncate
-- **TextButton**: FontFace, LineHeight, MaxVisibleGraphemes, Modal, RichText, Selected, TextTruncate
-- **TextLabel**: FontFace, LineHeight, MaxVisibleGraphemes, RichText, TextTruncate
+- **TextBox**: CursorPosition, LineHeight, MaxVisibleGraphemes, MultiLine, RichText, SelectionStart, TextEditable, TextTruncate
+- **TextButton**: LineHeight, MaxVisibleGraphemes, Modal, RichText, Selected, TextTruncate
+- **TextLabel**: LineHeight, MaxVisibleGraphemes, RichText, TextTruncate
 - **Tool**: GripForward, GripRight, GripUp
 - **Workspace**: AllowThirdPartySales, DistributedGameTime, FilteringEnabled, StreamingEnabled
