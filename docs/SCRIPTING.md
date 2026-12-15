@@ -88,6 +88,9 @@ of the project (modules shared by every scene). Dots are folders:
 `require` gets the same value. A module must return a value, and it may wait while it loads
 (`WaitForChild`, `task.wait`): whoever else requires it meanwhile waits for it too.
 
+A [package](GUIDE.md#packages) installed from the Toolbox is found by its name too, before a file of that name:
+`local Signal = require("signal")`.
+
 `print(...)` and `warn(...)` write to the Output panel. Errors show the script
 and line (`Workspace.Door.Script:12: attempt to index nil`); clicking the line in
 the Output opens the script there.
@@ -302,11 +305,12 @@ parent.
 | `CustomPhysicalProperties`, `Density`, `Friction`, `Elasticity` | off: as its Material (see [Materials](#materials)) |
 | `Velocity` (= `AssemblyLinearVelocity`), `AngularVelocity` (degrees/s), `AssemblyAngularVelocity` (radians/s) | Runtime |
 | `Enabled` | SpawnLocation: can players spawn here |
-| `MeshId` | MeshPart: the model file (.obj, .gltf, .glb). The first one gives a part that still has its default size the model's own size |
+| `MeshId` | MeshPart: the model file (.obj, .fbx, .gltf, .glb, .vox). The first one gives a part that still has its default size the model's own size |
 | `MeshSize` | MeshPart, read-only Vector3: the size the model was made in, in studs |
 
 Methods: `:GetTouchingParts()`, `:ApplyImpulse(v)`, `:ApplyAngularImpulse(v)`,
-`:GetMass()`, `:GetPivot()`, `:PivotTo(cframe)`, `:GetBoundingBox()`. Events:
+`:GetMass()`, `:GetPivot()`, `:PivotTo(cframe)`, `:GetBoundingBox()`, `:Fracture(point, options)` (see [Physics](#physics)), `:IsSleeping()` (RIFT: a loose part at rest,
+not simulated until something wakes it; an anchored part never is, nor any part on a client, where nothing is simulated). Events:
 `Touched(otherPart)`, `TouchEnded(otherPart)`.
 
 **Model**: `Position`, `Rotation`, `CFrame`, `PrimaryPart`; `:GetPivot()`,
@@ -318,7 +322,10 @@ everything inside it.
 
 **PointLight / SpotLight**: `Enabled`, `Color`, `Brightness`, `Range`, `Shadows`,
 `Position`; SpotLight also `Rotation` and `Angle` (degrees; it shines along its
--Z axis). Inside a part, a light moves with it.
+-Z axis). Inside a part, a light moves with it. `Volumetric` (off) shows the light in
+the air as well, a glow or a beam, as thick as `Atmosphere.Density` (0.4 without an
+Atmosphere). The 8 nearest are drawn. Walls stop the beam (of the nearest: a SpotLight counts
+for 1 and a PointLight for 6 of 14), also with `Shadows` off; what the light shines on is still lit through them. They need Lighting's HDR and the player's graphics setting "Light in the air".
 
 **Sound**: see [Sound](#sound).
 
@@ -334,7 +341,7 @@ everything inside it.
 
 **Lighting**: `ClockTime` (0-24, moves the sun; `:GetSunDirection()` and `:GetMoonDirection()` say where it is), `Brightness`, `SunColor`,
 `GlobalShadows`, `SoftShadows` (three cascades out to 600 studs with soft edges), `Ambient`, `SkyColor`, `HorizonColor`, `ExposureCompensation`,
-`FogColor`, `FogStart`, `FogEnd`, `EnvironmentDiffuseScale` (light from the sky itself), `EnvironmentSpecularScale` (how much shiny things show the sky), and `Technology` (`Enum.Technology`: `ShadowMap`, the default for new places, gives soft sun shadows; `Future` adds highlights from point and spot lights; `Voxel`, `Compatibility` and `Legacy` draw hard shadows). Since 0.8.1 every place is lit one way, as Roblox lights it. The extras are off unless a game turns them on: `HDR`, `AmbientOcclusion` (with `AmbientOcclusionStrength`, `AmbientOcclusionRadius`), `ScreenSpaceReflections`; and bloom only glows from Neon. The player can turn them off on their machine too.
+`FogColor`, `FogStart`, `FogEnd`, `EnvironmentDiffuseScale` (light from the sky itself), `EnvironmentSpecularScale` (how much shiny things show the sky), and `Technology` (`Enum.Technology`: `ShadowMap`, the default for new places, gives soft sun shadows; `Future` adds highlights from point and spot lights; `Voxel`, `Compatibility` and `Legacy` draw hard shadows). Since 0.8.1 every place is lit one way, as Roblox lights it. The extras are off unless a game turns them on: `HDR`, `AmbientOcclusion` (with `AmbientOcclusionStrength`, `AmbientOcclusionRadius`), `ScreenSpaceReflections`, `GlobalIllumination`; and bloom only glows from Neon. `GlobalIllumination` (with `Technology` `Future` and `HDR`) lets light bounce once: a red wall in the sun lights the floor beside it red, Neon lights what is near it, and shiny things show what is on screen in finer detail. It knows only what is on screen: light from behind the camera or around a corner is not there, and it fades out 200 to 400 studs away. The player can turn them off on their machine too.
 
 **Sky** (in Lighting): `SkyboxBk`, `SkyboxDn`, `SkyboxFt`, `SkyboxLf`, `SkyboxRt`, `SkyboxUp` are six pictures that make the sky (any left empty: the drawn sky shows there); `CelestialBodiesShown` draws the sun and the moon; `SunAngularSize` (21) and `MoonAngularSize` (11) are how big they look in degrees; `StarCount` (3000) is how many stars there are at night. Below the horizon the sky is haze, never black.
 
@@ -752,6 +759,7 @@ track.Stopped:Wait()
 - **AnimationId**: a `.anim` file saved by the Animation Editor (`assets/animations/Name.anim`), one of the engine's (`engine:animations/walk.anim`, `run`, `idle`, `jump`, `fall`, `swim`, `toolnone`), or a KeyframeSequence in the game: `game:GetService("KeyframeSequenceProvider"):RegisterKeyframeSequence(kfs)` returns an id for it.
 - **AnimationTrack**: `:Play([fadeTime, weight, speed])`, `:Stop([fadeTime])`, `:AdjustSpeed(speed)`, `:AdjustWeight(weight [, fadeTime])`, `:GetTimeOfKeyframe(name)`, `:GetMarkerReachedSignal(name)`; `Animation`, `IsPlaying`, `Length`, `Looped`, `Priority`, `Speed`, `TimePosition`, `WeightCurrent`, `WeightTarget`; events `Stopped`, `Ended` (after the fade out), `DidLoop`, `KeyframeReached(name)`.
 - **Animations in a model file**: `AnimationId` can also be a `.glb` or `.gltf` file, for the first animation in it, or `assets/robot.glb#Walk` (its name) or `#2` (its number, from 0). It bends every MeshPart of the model that uses a file with the same skeleton (skins, or plain moving nodes, matched by name), and turns the Motor6Ds whose `Part1` is named after a node. No Motor6D is needed: a Model with an AnimationController and one MeshPart plays. Such a track has priority Action and does not loop until you set `Looped`. Morph targets are not played, and the part still collides in its rest pose.
+- **Bones**: a `.anim` made in the Animation Editor on a model with bones bends its MeshParts the same way (a pose is named after the bone). A KeyframeSequence made from such an animation moves Motor6Ds only, and drops Bezier curves.
 - **Animator**: `:LoadAnimation(animation)`, `:GetPlayingAnimationTracks()`, event `AnimationPlayed(track)`. `Humanoid:LoadAnimation` works too.
 - **Priority** (`Enum.AnimationPriority`): `Core` < `Idle` < `Movement` < `Action` < `Action2..4`. On each joint the highest priority playing wins; tracks of the same priority mix by weight. The default walk and run are Core, so anything you play goes over them.
 - **Motor6D**: `Part0`, `Part1`, `C0`, `C1`, `Transform` (what animations set); `Part1 = Part0 * C0 * Transform * C1:Inverse()`. Animations name their poses after the Part1 (`"Right Arm"`).
@@ -825,6 +833,31 @@ print(part:GetMass())
 part.AssemblyLinearVelocity = Vector3.new(0, 30, 0) -- and of everything welded to it
 ```
 
+**Breaking parts** (RIFT): `part:Fracture(point, options)` puts pieces in the part's place and destroys it, with
+everything in it. The pieces fit together exactly, are smaller near `point` (a world position), and keep the part's
+name, colour, material, other looks, physical properties and speed. What breaks, how much it takes and what happens
+to the pieces is up to your script:
+
+```lua
+part.Touched:Connect(function(hit)
+    if hit.AssemblyLinearVelocity.Magnitude < 60 then return end
+    for _, piece in ipairs(part:Fracture(hit.Position, { Pieces = 12, Impulse = 2000, Anchored = false })) do
+        game:GetService("Debris"):AddItem(piece, 10)
+    end
+end)
+```
+
+| Option | Default | |
+|---|---|---|
+| `Pieces` | 8 | 2 to 128. A shape with corners cut off may give a few less |
+| `Seed` | random | the same seed, point and part give the same pieces |
+| `Impulse` | 0 | pushes the pieces away from the point, shared evenly between them (as `ApplyImpulse`) |
+| `Anchored` | the part's | `false`: the pieces of an anchored wall fall |
+
+It works on every part shape and on MeshParts whose model is closed and convex (at most 256 corners); others raise an
+error. A piece is a MeshPart and can be broken again. Pieces go in the nearest parent that is not a part. From a Script
+every player gets them; each is drawn on its own, so clear away what nobody needs any more.
+
 **Touched** fires when another part starts touching this one (resting contact
 counts; parts welded into the same body do not touch each other), **TouchEnded**
 when they separate. `part:GetTouchingParts()` lists what touches it now.
@@ -865,6 +898,9 @@ runs (and reach every player who joined), and they are saved with the scene.
 | `MaxSubsteps` | 8 | the most steps in one frame, 1 to 16; a slower frame takes longer steps |
 | `SolverVelocityIterations`, `SolverPositionIterations` | 10, 2 | how hard each step works on contacts and joints |
 | `AllowSleep` | true | parts at rest stop being simulated until something touches them |
+| `SleepThreshold`, `SleepDelay` | 0.03, 0.5 | RIFT: a part is at rest when nothing of it moves faster than this (studs/s), and sleeps after this many seconds of it |
+| `DetailDistance` | 1 | how far meshes and small parts keep their detail, times the usual |
+| `RenderDistance` | 0 | RIFT: parts farther from the camera than this (studs) are not drawn. 0: no limit |
 | `LinearDamping`, `AngularDamping` | 0.05, 0.1 | how fast loose parts lose speed and spin by themselves, a second |
 | `MaxLinearSpeed`, `MaxAngularSpeed` | 500, 2700 | studs/s and degrees/s that loose parts never go past |
 | `TerrainFriction`, `TerrainElasticity` | 0.7, 0 | how the terrain grips and bounces what slides on it |
@@ -934,6 +970,8 @@ A **MaterialVariant** is a look for one material: `BaseMaterial`, `ColorMap`, `N
 ### Models
 
 `MeshPart.MeshId` is a model file, or one mesh in it (`assets/rocks.gltf#2`).
+MagicaVoxel's `.vox` files work too: one voxel is one stud, faces of one colour are joined into large ones, and
+the palette's colours are on the mesh, multiplied by the part's `Color` (leave it white). Hidden models and layers are left out.
 `MeshPart.CollisionFidelity` is what it collides as: 0 its box, 1 a convex hull around it,
 2 its exact shape (anchored parts only).
 
@@ -953,6 +991,7 @@ Constraints join two parts by an Attachment in each (welds and NoCollision name 
 | `RodConstraint` / `RopeConstraint` | `Length`: exactly / at most this far apart (0: as far as they start) |
 | `RopeConstraint` | `WinchEnabled`, `WinchTarget`, `WinchSpeed`: `Length` goes to `WinchTarget` at `WinchSpeed` studs/s (a winch, a grappling hook) |
 | `SpringConstraint` | `FreeLength`, `Stiffness`, `Damping`, `Coils`, `Radius` |
+| `WheelConstraint` | RIFT: a car's wheel, see below |
 | `WeldConstraint` | `Part0`, `Part1` |
 | `NoCollisionConstraint` | `Part0`, `Part1`: these two pass through each other |
 
@@ -965,6 +1004,32 @@ in `Color` (a Color3; a BrickColor can be set too). A rope sags along its real l
 coil of `Coils` turns, `Radius` studs out.
 
 **VehicleSeat** is a Seat that drives: `MaxSpeed`, `Torque`, `SteerAngle`, and read-only `ThrottleFloat`, `SteerFloat` (and `Throttle`, `Steer`: the same as -1, 0 or 1). Whoever sits on it drives the HingeConstraints in its Model: W and S turn the Motor ones so the wheels roll towards the seat's front, A and D turn the Servo ones. See **Go Kart** in the Toolbox.
+
+#### Cars from WheelConstraints
+
+RIFT only. A **WheelConstraint** is a wheel on a spring that finds the ground with a ray: no hinges, no round parts, and it holds at any speed. It does not drive by itself, and a VehicleSeat does not touch it: a script reads `seat.ThrottleFloat` and `seat.SteerFloat` and tells each wheel what to do. The **Test Track** example (examples/TestTrack) is a whole car, with its script to read and change.
+
+| | |
+|---|---|
+| `Attachment0` | In the car's body: where the wheel's middle is with the spring pushed all the way in. The spring goes down from it, its X axis is the axle, and forwards is its -Z |
+| `Attachment1` | Optional, in the part that shows the wheel (Anchored, CanCollide off; a cylinder lies along X already): it moves, turns and steers with the wheel |
+| `Radius`, `Friction` | Of the tyre, in studs, and how it grips, together with the Friction of the ground (on Ice it slides) |
+| `SuspensionLength`, `Stiffness`, `Damping` | Studs of travel, force per stud, force per stud a second. A wheel that carries mass `m` sinks by `m * workspace.Gravity / Stiffness` |
+| `MotorTorque`, `BrakeTorque`, `SteerAngle` | What scripts set: turns it forwards (below 0: backwards), holds it back, degrees to the right. They stay until they are changed |
+| `Grounded`, `TurnSpeed`, `Slip`, `CurrentLength` | Read-only: it stands on something, radians a second, how fast the tyre slides in studs a second (skid sounds, smoke), and how far it hangs below Attachment0 |
+
+```lua
+local car, seat = script.Parent, script.Parent.Chassis.Seat
+game:GetService("RunService").Heartbeat:Connect(function()
+    for _, wheel in { car.FrontLeft, car.FrontRight } do wheel.SteerAngle = seat.SteerFloat * 30 end
+    for _, wheel in { car.RearLeft, car.RearRight } do
+        wheel.MotorTorque = seat.ThrottleFloat * 80000
+        wheel.BrakeTorque = seat.ThrottleFloat == 0 and 20000 or 0
+    end
+end)
+```
+
+The wheels never stand on anything in the car's own Model. They move on the server, like every loose part. A ray is thin: a wheel can drop into a gap narrower than itself.
 
 ## Pathfinding and non-player characters
 
@@ -1110,6 +1175,7 @@ is not drawn, only the tool it holds.
 | `CFrame` | Where the camera is and looks |
 | `CameraType` | `Enum.CameraType.Custom` (follows the character), `Scriptable` (you set CFrame), `Fixed` |
 | `FieldOfView` | Vertical, degrees |
+| `ViewmodelFieldOfView` | RIFT: the same for Viewmodels alone (70), see below |
 | `Focus`, `CameraSubject`, `ViewportSize` | read-only |
 | `:ScreenPointToRay(x, y)`, `:ViewportPointToRay(x, y)` | `{ Origin, Direction }` |
 | `:WorldToScreenPoint(v)`, `:WorldToViewportPoint(v)` | Vector3 (x, y in pixels, z depth) and whether it is on screen |
@@ -1125,6 +1191,24 @@ with the wheel; walls pull the camera in. StarterPlayer.CameraMode =
 FirstPerson gives a first-person camera.
 
 `Camera.ViewOffset` (a CFrame, RIFT only) moves the view alone: it does not change where the camera is aiming or what `CFrame` says, and setting it again replaces it, so it never adds up. It is meant for a hand that shakes: see Canyon's HandheldCamera script.
+
+### Viewmodels: first-person arms and weapons
+
+RIFT only. `Viewmodel` on a Model inside `workspace.CurrentCamera` draws it over the world, with a near plane and a field of view of its own (`camera.ViewmodelFieldOfView`), so a weapon never goes into a wall and zooming with `FieldOfView` does not stretch it. The sun, the lights and the world's shadows still fall on it; it casts none itself. Place it from a LocalScript each frame; it keeps to the camera exactly, also when the character moves the camera after the script ran.
+
+```lua
+local RunService = game:GetService("RunService")
+local camera = workspace.CurrentCamera
+local arms = game.ReplicatedStorage.Arms:Clone()  -- a Model: parts Anchored, CanCollide off, with a PrimaryPart
+arms.Viewmodel = true
+arms.Parent = camera
+camera.ViewmodelFieldOfView = 55
+RunService.RenderStepped:Connect(function()
+    arms:PivotTo(camera.CFrame * CFrame.new(0.6, -0.7, -1.5))
+end)
+```
+
+A **Tool** with `Viewmodel` on is drawn that way for the player who holds it, while in first person; others see it in the character's hand as always. Particles, beams and lights inside a Viewmodel belong to the world: they are where its parts are, seen with `FieldOfView`. Depth of field, ambient occlusion and reflections leave Viewmodels alone.
 
 ### Other cameras, and a minimap
 
@@ -1188,7 +1272,8 @@ under the health bar) and the backpack (bottom middle).
 | `BillboardGui` | GUI floating over a part, always facing the camera. `Adornee`, `Size` (Scale in studs, Offset in pixels), `StudsOffset`, `StudsOffsetWorldSpace`, `AlwaysOnTop`, `MaxDistance`, `Enabled` |
 | `ViewportFrame` | GUI that shows the parts inside it through its own Camera, in front of the game. `CurrentCamera` (or the first Camera inside), `Ambient`, `LightColor`, `LightDirection`, `ImageColor3`, `ImageTransparency`. Nothing in it has physics. See the FPS Range example for a first-person weapon built on it. |
 | `Portal` | Put it in a part: one face of the part looks out of its `Target` portal, and whatever goes in comes out there, facing and moving the way it went in. `Target`, `Face` (Enum.NormalId), `Enabled`, `RecursionDepth` (how many portals deep the view goes, 1-8) |
-| `Decal` | An image on a face of the part it is in. `Texture`, `Face` (Enum.NormalId), `Color3`, `Transparency` |
+| `Decal` | An image on a face of the part it is in. `Texture`, `Face` (Enum.NormalId), `Color3`, `Transparency`, `ZIndex` (several on one face: the higher one is on top) |
+| `Texture` | A Decal that repeats over the face. Also `StudsPerTileU` and `StudsPerTileV` (how big one image is, 2 by 2 studs), `OffsetStudsU` and `OffsetStudsV` (moves them right and down from the face's top left corner; change them over time for a moving belt) |
 | `SurfaceGui` | GUI on a face of a part. `Adornee`, `Face` (Enum.NormalId), `SizingMode` (FixedSize, PixelsPerStud), `CanvasSize`, `PixelsPerStud`, `AlwaysOnTop`, `Enabled` |
 
 Every element has `Position` and `Size` (UDim2), `AnchorPoint` (Vector2),
@@ -1730,6 +1815,8 @@ blast.Parent = workspace
 | Property | What it does |
 |---|---|
 | `FlipbookLayout`, `FlipbookMode`, `FlipbookFramerate`, `FlipbookStartRandom` | The texture is a sheet of frames that play. RIFT's own: `engine:textures/vfx/fire.png`, `smoke.png`, `explosion.png`, all `Grid8x8` |
+| `Orientation` `GroundAligned` | Flat on the ground under the emitter, slopes too: ripples, rings, scorch marks (RIFT's own) |
+| `Brightness` with `LightEmission` | Above 1 it glows: Bloom spreads its light |
 | `SoftEdge` | Studs over which it fades where it meets the ground or a wall (RIFT's own). 0: a hard line |
 | `Orientation` `VelocityParallel` with `VelocityStretch` | Sparks as lines, longer the faster they go |
 | `Squash` | Over life: above 0 taller and thinner, below 0 wider |
@@ -1738,6 +1825,8 @@ blast.Parent = workspace
 | `VelocityInheritance` | Start with some of the part's own movement |
 | `Distortion`, `DistortionMode` | Draw nothing and bend what is behind instead: `Heat` shimmers, `Ring` is a shock wave (RIFT's own) |
 | `LightInfluence` | Above 0, also shaded from the side the sun is on, as if each were a ball |
+
+An emitter with more than about 500 particles moves them on the graphics card (OpenGL 4.3), up to 32768 at once, and they look the same. Without it, or with the environment variable `RIFT_CPU_PARTICLES=1`, the processor does it, up to 4000.
 
 `Beam` has `Jitter` and `JitterRate` for lightning (with enough `Segments`; try the texture `engine:textures/vfx/lightning1.png`), and `Beam` and `Trail` have `Distortion`.
 
@@ -1760,6 +1849,34 @@ fx:Rumble(0.8, 0.8, 0.3)              -- gamepad motors, how long
 A `SoundGroup` in SoundService shares its `Volume` with every `Sound` whose `SoundGroup` points at it.
 
 `ClipboardService` (LocalScripts): `:SetText(text)` copies. `:GetText()` only answers while the player is pressing Ctrl+V, so a game cannot read the clipboard behind their back.
+
+## Hot reload
+
+Save a script while the game plays in the editor (Ctrl+S, or in VS Code or another editor: within a second) and it
+starts again in place, without stopping the game:
+
+- Its threads, connections, `OnServerInvoke` and other callbacks, `BindToClose` functions and bound actions end, then
+  the new version runs from the top. With a syntax error the old one keeps running and the Output says why.
+- A changed **ModuleScript** is loaded anew, and so is every module that requires it; the scripts that use them start
+  again. Modules that did not change keep their state.
+- The world stays as it is: what the script made or changed is still there, and so are attributes, `shared` and `_G`.
+- `Players.PlayerAdded` fires for the script again for every player who is here, as at the start of the game.
+
+`script.Reloading` (RIFT) fires just before the old version ends. Use it to hand over state, and to clear away what the
+new version makes again. It cannot wait (`task.wait` there never returns):
+
+```lua
+local score = script:GetAttribute("Score") or 0
+local sign = Instance.new("Part", workspace)
+
+script.Reloading:Connect(function()
+    script:SetAttribute("Score", score)
+    sign:Destroy()
+end)
+```
+
+It works in the editor's Play, for every simulated player; players who joined over the network keep their LocalScripts as
+they were. Preferences > Playing > Hot reload scripts turns it off: scripts saved then wait for the next Play.
 
 ## Debugging
 

@@ -66,7 +66,7 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 - **SpotLight**: all 7
 - **SurfaceLight**: not yet
 - **Decal**: all 5
-- **Texture**: not yet
+- **Texture**: all 8
 - **Highlight**: all 7
 - **ProximityPrompt**: all 15
 - **ClickDetector**: all 6
@@ -208,7 +208,6 @@ So that a game carries on: these can be read and set, or called, without an erro
 
 - **Services that need Roblox's own servers**: AssetService, BadgeService, ContentProvider, GamepadService, GroupService, GuiService, HapticService, LocalizationService, MarketplaceService, MemoryStoreService, MessagingService, MouseService, PhysicsService, PolicyService, Stats, TeleportService, TextService, VRService
 - **BasePart**: BackSurface, BottomSurface, CollisionGroup, EnableFluidForces, FrontSurface, LeftSurface, LocalTransparencyModifier, Locked, Massless, PivotOffset, RightSurface, RootPriority, TopSurface
-- **Decal**: ZIndex
 - **GuiObject**: Active, AutomaticSize, NextSelectionDown, NextSelectionLeft, NextSelectionRight, NextSelectionUp, Selectable, SelectionImageObject, SelectionOrder
 - **Highlight**: DepthMode
 - **Humanoid**: AutomaticScalingEnabled, DisplayDistanceType, EvaluateStateMachine, HipHeight, WalkToPart, WalkToPoint

@@ -238,7 +238,7 @@ in the Esc menu of a built game.
 
 Good scans do most of the work: free ones are at polyhaven.com and ambientcg.com.
 
-1. In **Lighting**, insert an **Atmosphere** (Insert > Objects) and, if you like, tick the extras the game should have: **AutoExposure**, **AmbientOcclusion**, **ScreenSpaceReflections**, **VolumetricLighting**. They are off by default, as in Roblox. A **Sky** with six pictures replaces the sky. Keep HDR on.
+1. In **Lighting**, insert an **Atmosphere** (Insert > Objects) and, if you like, tick the extras the game should have: **AutoExposure**, **AmbientOcclusion**, **ScreenSpaceReflections**, **VolumetricLighting**, or **GlobalIllumination** with **Technology** set to Future. They are off by default, as in Roblox. A **Sky** with six pictures replaces the sky. Keep HDR on.
 2. Import a glTF model as a MeshPart: it brings its own textures. Or insert a **Surface Appearance** into a part and fill in its maps, with **TextureScale** set to the studs one repeat should cover. For a look many parts share, put a **MaterialVariant** in **MaterialService**, and name it in each part's **MaterialVariant**, or in MaterialService's **<Material>Name** for all parts of that material.
 3. For terrain, put a Surface Appearance under **Terrain** for each group of materials you use. There are four: soil (Grass, Ground, Mud), sand (Sand, Snow, Salt), rock (Rock, Slate, Basalt and the rest) and sandstone (Sandstone, Limestone). **Displacement** gives it real relief up close.
 4. Insert a **Scatter** under Terrain for plants and stones: a model, a material to grow on, and how many.
@@ -332,9 +332,10 @@ values past the limits are brought within them, and you see a list of both.
 opens the Animation Editor under the viewport. **Insert > Animation >
 Character Rig** adds a body shaped like the players' characters to practise on.
 
-1. Select the rig (any model with a Humanoid or AnimationController and Motor6D joints) and click **Edit**.
+1. Select the rig (any model with a Humanoid or AnimationController and Motor6D joints, or glTF MeshParts with bones) and click **Edit**. Bones are shown as dots over the model: click one to pose it, or click its row on the timeline.
 2. Move the red line on the timeline to a time and pose the rig with the **Rotate** and **Move** tools: limbs turn around their joints, and every change is keyed at that time (diamonds appear on the joint's row).
-3. Drag diamonds to move keys (Shift: no snapping), right-click one for its easing, Delete removes the selected key. **Key All** keys every joint as it is now. Name a keyframe to get `KeyframeReached` events.
+3. Drag diamonds to move keys (Shift: no snapping), right-click one for its easing, Delete removes the selected key. **Key All** keys every joint as it is now. Name a keyframe to get `KeyframeReached` events. Double-click the **Markers** row (or the flag button) to add a marker: `track:GetMarkerReachedSignal(name)` fires there with its value.
+   The **Curves** button shows how the selected joint turns. Pick the **Bezier** easing, or drag the two handles of a key's curve, to shape how it leaves the key and arrives at the next; right-click a handle to make it straight again.
 4. Set the **Priority** and **Loop**, press Play to preview, and **Save**: the animation goes to `assets/animations/<Name>.anim`, which is its AnimationId. The **+** button also adds an Animation object with that id to ReplicatedStorage.
 
 **Hold** puts a tool in the rig's right hand while you animate: pick one from
@@ -342,7 +343,7 @@ the game, and its Handle hangs from a `RightGrip` joint in the hand. That joint
 has its own row on the timeline, named "Handle": key it like a limb to swing a
 sword or aim a gun, and the game moves the tool the same way.
 
-The open button lists the game's animations and the built-in ones (opening a
+The open button lists the game's animations, those in the rig's glTF file, and the built-in ones (opening a
 built-in one makes a copy to change).
 
 ### Assets
@@ -357,7 +358,7 @@ the editor window to import them (images go to `assets/textures`, sounds to
 | Image | a GUI element | an ImageLabel, or the image of an ImageLabel / ImageButton |
 | Sound | a part | a 3D Sound in that part |
 | Sound | empty space | a Sound in SoundService |
-| Model (.obj, .gltf, .glb) | anywhere | a MeshPart with the model's size, colour and texture |
+| Model (.obj, .fbx, .gltf, .glb, .vox) | anywhere | a MeshPart with the model's size, colour and texture |
 | scene.json | anywhere | opens that scene |
 
 Asset properties (Texture, SoundId, MeshId, Image) also accept a dropped file or
@@ -379,6 +380,29 @@ the Explorer > **Save to Toolbox**). Its scripts and the images, models and
 sounds it uses are saved with it, and copied into a project when you insert it.
 Right-click a card to rename it, delete it, make a new picture of it or find its
 folder (`%APPDATA%/RIFT/Toolbox`).
+
+#### Packages
+
+A **package** is a ModuleScript with a version, to use in many places: a signal
+library, a state machine, your own helpers. Select the module (its helper
+modules go inside it), press **Save Selection** and tick **Package**. It needs a
+name (`signal`), a version (`1.2.0`) and the packages it uses: `promise ^2.0.0`.
+
+| Written | Means |
+|---|---|
+| `promise 2.1.0` | that version |
+| `promise ^2.1.0` | 2.1.0 or newer, below 3.0.0 (`^0.2.0`: below 0.3.0) |
+| `promise >=2.1.0` | 2.1.0 or newer |
+| `promise` | any version |
+
+The Toolbox's **Packages** tab installs them, with everything they need, into
+`ReplicatedStorage.Packages`; scripts load one with `require("signal")`. When the
+Toolbox has a newer version, the button says **Update**: it replaces the module,
+your changes to it included. One Ctrl+Z takes an install or update back. A
+place has one version of each package, so an update another package cannot work
+with is refused, and the message says which one. To remove a package, delete it
+in the Explorer. A package you changed in a place is saved as its next version the
+same way.
 
 ### GUI
 
@@ -412,7 +436,8 @@ A **Script** is an object in the Explorer and a `.lua` file in the scene's
 - The editor checks the syntax as you type: the line with an error turns red and the script's bar shows the message (click it to jump there).
 - Errors while playing are shown in the Output; click a line to jump to the script and line. The tab marks the line too.
 - **Suggestions** pop up as you type, and after `.` or `:`: the Lua keywords, the API (`game`, `workspace`, `Vector3.new`, `Enum.Material.Grass`, ...), the names in your file, and the members of what is before the dot: `workspace.Map.` lists Map's children, properties and events, `game:GetService("Players").` the Players service's, `script.Parent.` those of the script's part, and simple locals (`local door = workspace.Door`) are followed too. Tab or Enter takes one; Ctrl+Space asks for them.
-- Ctrl+S saves (while playing it saves just that file); Ctrl+F finds and replaces in the file; the +/- buttons change the text size.
+- Enter after `then`, `do`, `else`, `repeat` or `function()` indents the next line and adds the `end` (or `until`) if the script has none for it yet (Preferences > Scripts > Close brackets, quotes and blocks). Selecting a word marks it everywhere in the script.
+- Ctrl+S saves (while playing it saves just that file, and the script [starts again at once](SCRIPTING.md#hot-reload)); Ctrl+F finds and replaces in the file: Enter (or F3) goes to the next match, Shift+Enter (or Shift+F3) to the previous one, and the box keeps the focus until Esc or a click elsewhere. Every match is marked, and the box says which one you are at ("3 of 12"). Ctrl+G goes to a line by its number; the +/- buttons change the text size.
 - **Find in Scripts** (Ctrl+Shift+F, also in the View menu) searches every script of the scene as you type; click a result to open the script at that line. Replace All changes them all (in the editor; saving writes them).
 - The files are plain Lua, so you can also edit them in VS Code or any other editor: changes are picked up within a second. If a script was changed on disk *and* has unsaved edits in RIFT, your RIFT version is kept and you are told.
 - Duplicating or pasting an object gives its scripts their own copies of the files.
@@ -429,13 +454,26 @@ thrown away on **Stop** (Shift+F5). **Pause** (F6) freezes the game.
 - Click the viewport to give the game the keyboard and mouse. The character walks with W A S D, jumps with Space, and the camera turns with the right mouse button. **Esc** gives the mouse back to the editor.
 - Tools: the number keys equip the tools on the backpack bar; <kbd>`</kbd> (the key left of 1) opens the inventory with all of them, a search box, and slots to drag them into.
 - Chat: <kbd>/</kbd> opens the chat box (top left), Enter says it to every player, with a bubble over your character's head.
-- **Test players**: the button next to Play sets how many players join (1 to 8). Each gets a character and its own client; while playing, the player list next to the Client / Server switch picks whose view you see and control.
+- **Test players**: the list next to Play sets how many players join (1 to 8). Each gets a character and its own client; while playing, the player list next to the Client / Server switch picks whose view you see and control.
 - The game runs as a **server** and a **client**, like Roblox. The **Client / Server** switch next to Stop picks which one you see. Client: the player's view, where you play. Server: the server's world with the editor camera, where you can select and move objects and watch the change reach the client.
 - The Explorer shows the world you are looking at, so it lists the client's objects (PlayerGui, PlayerScripts, whatever LocalScripts create) on the Client side and the server's on the Server side. Output lines are tagged Client or Server.
 - `print` output appears in the Output panel with the game time.
 - **Test > Run in Player** (Ctrl+F5, also on the ribbon's Test tab) saves and starts the standalone player on the project, exactly as a finished game will run.
 
 ![Playing in the editor](images/play.jpg)
+
+### What takes the time
+
+**View > Profiler** (Ctrl+F6; in RiftPlayer Ctrl+F6 or the Esc menu's settings) puts a box over the 3D view with,
+for an average frame:
+
+- the whole frame, in milliseconds and frames per second (16.7 ms is 60), with its draw calls and triangles,
+- each **system**: Physics, Scripts, Characters, GUI, Network, Replication, Sound and so on. *Waiting for the display* is time to spare (V-Sync) or the graphics card being behind,
+- each **render pass** (Shadows, Terrain, Parts, Water, Post processing, ...): what it takes on the processor, what it takes on the graphics card, its draw calls and its triangles,
+- the **scripts** that take the most.
+
+It costs nothing while it is off. **View > Performance** has the history as graphs, and can record which functions
+in your scripts take the time.
 
 ### Playing online
 
@@ -514,7 +552,7 @@ into the same folder replaces the previous build, and RIFT refuses to build into
 a folder that has other files in it. Unsaved changes are saved first.
 
 In the game, **Esc** opens a menu (Resume, Restart, Fullscreen, Quit), F11 or
-Alt+Enter toggles fullscreen. Saves made with DataStoreService go to
+Alt+Enter toggles fullscreen, Ctrl+F6 shows the profiler. Saves made with DataStoreService go to
 `%APPDATA%\RIFT Games\<game>\datastores`.
 
 ![A built game](images/player.jpg)
@@ -529,8 +567,8 @@ Edit > Preferences (Ctrl+,), by category:
 | Appearance | Interface size, accent colour, tooltips, statistics, which panels are shown, resetting the layout |
 | Viewport | Grid, GUI preview, shadows, wireframe, anti-aliasing, V-Sync, frame rate limit, slowing down in the background, camera speed, sensitivity, field of view, inverted mouse |
 | Editing | Snapping and its steps, local axes |
-| Scripts | Text size, tab width, whitespace, mini map, closing brackets, the external editor (for example VS Code) |
-| Playing | Clearing the Output, saving before playing, pausing on script errors |
+| Scripts | Text size, tab width, whitespace, mini map, closing brackets, the external editor (for example VS Code), the live link for AI assistants and other programs on this computer ([how it works](ENGINE.md#the-live-link)) |
+| Playing | Clearing the Output, saving before playing, hot reload of scripts, pausing on script errors |
 | Output | Game time on each line, how many lines to keep |
 | Source Control | Where git is, git for new projects, pushing after each commit |
 | Updates | Checking at start-up, preview versions, checking now |
@@ -574,6 +612,7 @@ as the menus and Ctrl+P, so the three always agree.
 | Ctrl+P | Find a command, panel or object |
 | F5 / Shift+F5 / F6 | Play / Stop / Pause |
 | Ctrl+F5 | Run in Player |
+| Ctrl+F6 | Profiler (in RiftPlayer too) |
 | Ctrl+S / Ctrl+Shift+S | Save Scene / Save Scene As |
 | Ctrl+N / Ctrl+Shift+N / Ctrl+O | New Scene / New Project / Open Project |
 | Ctrl+B | Build Game |
@@ -589,6 +628,8 @@ as the menus and Ctrl+P, so the three always agree.
 | Ctrl+Shift+F | Find in Scripts |
 | Ctrl+F1 | Collapse the Ribbon |
 | Ctrl+Space | Suggestions (in a script) |
+| Ctrl+F, then Enter / Shift+Enter (or F3 / Shift+F3) | Find, next / previous match (in a script) |
+| Ctrl+G | Go to a line (in a script) |
 
 ## Files and troubleshooting
 

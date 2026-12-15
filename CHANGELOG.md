@@ -5,6 +5,32 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.5
+
+- **Profiler**: a box over the 3D view that says where each frame's time goes: the game's systems (physics, scripts, characters, GUI, network, sound), every render pass with its time on the processor and on the graphics card, its draw calls and triangles, and the slowest scripts. **Ctrl+F6** in the editor (View > Profiler) and in RiftPlayer (also in the Esc menu's settings).
+- New `Texture`, as in Roblox: a Decal that repeats over a part's face, with `StudsPerTileU`, `StudsPerTileV`, `OffsetStudsU` and `OffsetStudsV`. `Decal.ZIndex` (and `Texture.ZIndex`) now works: the higher one on a face is on top.
+- MagicaVoxel **.vox** files import as MeshParts, with their palette's colours (import, the Assets panel, or `MeshId`). Faces of one colour are joined, so a large model stays light; a file with several models keeps its layout, and `assets/town.vox#2` is one of them.
+- Loose parts at rest: `part:IsSleeping()` says whether one is asleep, and `Workspace.SleepThreshold` and `SleepDelay` say how still, and for how long, it must be first.
+- `Workspace.RenderDistance`: parts farther from the camera than this many studs are not drawn, for places with thousands of parts. 0, the default: no limit.
+- `part:Fracture(point, { Pieces, Seed, Impulse, Anchored })` breaks a part into pieces that fit together, smaller near the point, and returns them. They keep its colour, material and speed, collide as they look, and can be broken again. For every part shape and convex MeshParts; what breaks, and when, is the game's own Lua.
+- **Hot reload**: save a Script, LocalScript or ModuleScript while the game plays in the editor, there or in another editor, and it starts again at once, with the scripts that use a changed module. Its threads, connections and callbacks end first; the world, `shared` and `_G` stay, and the new `script.Reloading` event lets a script hand over what it needs. With a syntax error the old version keeps running. Preferences > Playing turns it off.
+- **Viewmodels**: first-person arms and weapons that never go into walls. `Viewmodel` on a Model in `workspace.CurrentCamera`, or on a Tool, draws it over the world with `Camera.ViewmodelFieldOfView`, still lit and shadowed by the world.
+- **Cars**: a new `WheelConstraint`, a wheel on a spring with a tyre that grips: suspension, friction, `MotorTorque`, `BrakeTorque` and `SteerAngle`, all set by scripts. A braked car stands still on a slope, and stiff springs never shake. The new **Test Track** example has a car to drive, with its script.
+- **Particles on the graphics card**: a ParticleEmitter with more than about 500 particles moves, sorts and builds them there, up to 32768 instead of 4000, with every property, flipbooks too. Cards without OpenGL 4.3 keep the old way. New Orientation `GroundAligned`, flat on the ground under the emitter, and `Brightness` above 1 with `LightEmission` now really glows.
+- **Light in the air**: `Volumetric` on a PointLight or SpotLight shows its light in the air, a glow or a beam, as thick as `Atmosphere.Density`. Walls stop it. Off by default.
+- **Light that bounces**: `Lighting.GlobalIllumination`, with Technology Future. A red wall in the sun lights the floor beside it red, Neon lights what is near it, and reflections of what is on screen are finer. Off by default; players can turn it off in the Esc menu.
+- **Live link** (Preferences > Scripts, off by default): programs on this computer can look at and change the open scene and its scripts, play it and take pictures. `tools/rift_mcp.py` gives this to AI assistants as an MCP server. It listens on 127.0.0.1 only and asks for a token that is new each time.
+- **Packages**: a ModuleScript saved to the Toolbox with a version and the packages it needs. The Toolbox's new Packages tab installs and updates them, with everything they need, and `require("name")` loads them.
+- **Script editor: finding.** Enter and F3 go to the next match, Shift+Enter and Shift+F3 to the previous one, and the box keeps the focus until Esc or a click elsewhere; it used to let Enter through into the script. Typing searches from the cursor. Replace changes matches only, and can replace with nothing. Ctrl+Shift+F opens Find in Scripts from a script too.
+- **Animation Editor**: animates glTF models by their bones as well as Motor6D rigs, opens the animations in the model's own file, adds markers for `GetMarkerReachedSignal`, and shapes the move between two keys with Bezier handles in the Curves view (a new **Bezier** easing).
+- **Editor top bar**: Play and the player count are one framed group after the tabs, and Stop takes the same place. Tools and toggles that are on are tinted instead of filled, the place's name is shown once, with a dot while it has unsaved changes, and panels have no second close button.
+- **Script editor: writing.** Enter after `then`, `do`, `else`, `repeat` or `function()` indents the next line and adds the `end` or `until`. Find marks every match and says which one you are at. The selected word is marked everywhere in the script. Ctrl+G goes to a line.
+- Script editor: a script changed outside the editor while suggestions were showing no longer crashes it.
+- Script editor: Ctrl+Z works after the file was changed outside, and after Replace All. The bar's Undo and Redo change the script itself, not only what is shown.
+- Script editor: closing brackets and quotes are typed over, apostrophes in words are not doubled, and Backspace removes an empty pair. Enter after a word typed in full makes a new line instead of taking a longer suggestion.
+- Script editor: moving, cutting, deleting and adding whole lines work in the first column and on the last line. Shift+Insert pastes. Rename Variable reaches `..name` and takes only names. Built-in scripts cannot be changed by Cut or Rename.
+- Fixed: the hint in an empty panel (Output, Toolbox, the searches) was drawn one letter per line.
+
 ## 0.8.3
 
 Fixes and gaps found while building a Teardown-like game in RIFT.
