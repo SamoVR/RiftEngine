@@ -14,6 +14,15 @@
   function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  // "14 December 2026"
+  function formatDate(iso) {
+    const date = new Date(iso);
+    return isNaN(date) ? "" : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(date);
+  }
+  // 1234 -> "1.2K"
+  function compact(n) {
+    return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  }
   // The few Markdown features release notes use: headings, lists, bold, code, links.
   function markdown(text) {
     const inline = (s) => escapeHtml(s)
