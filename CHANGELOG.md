@@ -5,8 +5,16 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
-## 0.8.5
+## 0.8.6
 
+- **Samo Launcher is now RIFT Launcher**, wherever RIFT names it. Nothing else changes: RIFT finds launchers of either name.
+- **Badges**: `BadgeService` works in games started from RIFT Launcher, as in Roblox, from Scripts: `AwardBadge(userId, badgeId)`, `UserHasBadgeAsync(userId, badgeId)` and `GetBadgeInfoAsync(badgeId)` (`Name`, `Description`, `IsEnabled`). A badge is named by its key, a string, where Roblox uses a number. They work for the player signed in on that machine; for anyone else they warn and return `false`. In the editor, or without the launcher, nothing is awarded: the output says `BadgeService: would award <key>`.
+- **Crash reports from games**: after a crash, RiftPlayer and games started from the launcher hand the report to RIFT Launcher on their next start, which asks the player before sending it. A built game started any other way can have a **Crash report URL** (Project Settings > Game): it then asks the player once, and sends the report's text (never the crash dump) there only on a yes. A no is remembered for that game.
+- A game started from the launcher tells it which RIFT version, game version and graphics card it runs on. Crash reports from the editor say which graphics card too.
+- A launcher older than this answers none of these: the game carries on without them.
+
+- **VoxelGrid**: a part made of small coloured cubes that scripts change while the game runs, for walls that break and things built voxel by voxel. `SetVoxel`, `GetVoxel`, `Fill`, `Carve` (a ball of them, for explosions) and `SplitLoose`, which turns what no longer holds on into pieces of their own that fall. Drawn and collided 32 voxels a side at a time, with faces of one colour joined; a changed chunk is meshed again on a worker thread, and players are sent only the chunks that changed. Saved with the scene. In Insert > Parts.
+- Profiler: the editor's own previews (the Effects and Materials panels' preview, the Toolbox's pictures) are one line of their own and no longer counted in Prepare and Effects; Touches and deaths is split into Scripts, Characters and Animation; the Frame row has column headings.
 - **Profiler**: a box over the 3D view that says where each frame's time goes: the game's systems (physics, scripts, characters, GUI, network, sound), every render pass with its time on the processor and on the graphics card, its draw calls and triangles, and the slowest scripts. **Ctrl+F6** in the editor (View > Profiler) and in RiftPlayer (also in the Esc menu's settings).
 - New `Texture`, as in Roblox: a Decal that repeats over a part's face, with `StudsPerTileU`, `StudsPerTileV`, `OffsetStudsU` and `OffsetStudsV`. `Decal.ZIndex` (and `Texture.ZIndex`) now works: the higher one on a face is on top.
 - MagicaVoxel **.vox** files import as MeshParts, with their palette's colours (import, the Assets panel, or `MeshId`). Faces of one colour are joined, so a large model stays light; a file with several models keeps its layout, and `assets/town.vox#2` is one of them.

@@ -12,13 +12,13 @@ of its own.
 
 ## Installing and updating
 
-RIFT comes with [Samo Launcher](https://samovr.github.io/Launcher/). Install the launcher, make
+RIFT comes with [RIFT Launcher](https://samovr.github.io/Launcher/). Install the launcher, make
 your free account, then open its **RIFT** page and press **Install**. No
 administrator rights are needed. The launcher also keeps RIFT up to date, and
 its RIFT page is where you uninstall it. Uninstalling never touches your
 projects.
 
-RIFT needs you to be signed in to Samo Launcher. You can open RIFT from the
+RIFT needs you to be signed in to RIFT Launcher. You can open RIFT from the
 launcher or by itself: opened by itself, it finds the launcher and starts it if
 it is closed. If nobody is signed in, RIFT shows a sign-in screen with a button
 that opens the launcher.
@@ -27,7 +27,7 @@ that opens the launcher.
 
 Your name and avatar are in the top right corner of the editor. Click it to see
 your level, your roles and your license, to open **Edit Avatar**, **View
-Profile** or **Account Settings** in Samo Launcher, and to sign out. The same
+Profile** or **Account Settings** in RIFT Launcher, and to sign out. The same
 avatar is your character when you press Play and when you play online.
 
 **Show friends what I'm editing** lets your friends see "Editing <your place>
@@ -36,8 +36,10 @@ in RIFT" next to your name in the launcher. Untick it to keep that to yourself.
 Games you play from the launcher have your friends with them: **F2** in a game shows them, with
 Invite while you host and Join on a friend hosting the same game. A game never needs the launcher;
 started any other way, it just has none of that. After a crash, RIFT can hand its report and crash
-dump to the launcher instead of opening a GitHub issue: turn on **Send crash reports through Samo
+dump to the launcher instead of opening a GitHub issue: turn on **Send crash reports through RIFT
 Launcher** in Preferences > Updates. The launcher shows you the report and sends it only if you say so.
+Games and RiftPlayer started from the launcher hand it their crash reports on their next start, the
+same way.
 
 ## Safe mode
 
@@ -82,7 +84,7 @@ The **home screen** opens when no project is open. Its **Home** page has a
 section for each thing: your recent projects (with a picture of the scene as it
 was last saved), new from a template, and the examples, each with a link to its
 own page (**Projects**, **Templates**, **Examples**) that shows all of them. At
-the side are your Samo Launcher account, updates, and the guides. The search box
+the side are your RIFT Launcher account, updates, and the guides. The search box
 in the top bar finds in the page that is open (on Home, in every section).
 Right-click a project to show it in Explorer or take it off the list; the
 Projects page sorts them by name or by when you opened them.
@@ -125,6 +127,10 @@ whole town. The houses, shops and cars are Kenney's free models (`assets/CREDITS
 **Scenes**: File > New Scene (Ctrl+N), File > Open Scene, File > Save Scene As
 (Ctrl+Shift+S). The start scene (the one a built game begins with) is set in
 File > Project Settings, along with the game's name, version, icon and window size.
+**Crash report URL** there (empty: off) is for a built game started without the launcher: after a
+crash it asks the player once whether to send the report there, as JSON (`product`, `game`,
+`version`, `engine`, `gpu`, `report`: the text, never the crash dump). A player's "No" is kept for
+that game.
 
 Saving (Ctrl+S) writes the scene and every changed script. Every few minutes an
 autosave is written next to the scene (`scene.autosave.json`); your scene file is
@@ -486,7 +492,7 @@ only the world and what happens in it. Up to 32 players can join.
 - **Host**: choose a port (53640 unless you change it) and press **Start hosting**. The game starts, and others can join until you press Stop.
 - **Join**: type the address and press **Join**. Open the same project first.
 
-Nobody types a name: everyone is named by their Samo Launcher account (the host checks it). A game a launcher didn't start can still host and play; a Debug build lets players without an account in as guests, named "Guest 1", "Guest 2" and so on by the host.
+Nobody types a name: everyone is named by their RIFT Launcher account (the host checks it). A game a launcher didn't start can still host and play; a Debug build lets players without an account in as guests, named "Guest 1", "Guest 2" and so on by the host.
 
 **In a built game**: press Esc and open **Online**. Host restarts the game for
 everyone to join; Join takes an address like `192.168.1.20`, or `192.168.1.20:53641`

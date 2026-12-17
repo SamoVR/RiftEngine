@@ -65,9 +65,9 @@
 
   // ---- releases
   function renderDownload(latest) {
-    // RIFT is installed by Samo Launcher: the buttons lead there, and say which version it will install.
+    // RIFT is installed by RIFT Launcher: the buttons lead there, and say which version it will install.
     const version = latest.tag_name.replace(/^v/i, "");
-    for (const label of $$("[data-download-label]")) label.textContent = "Get RIFT " + version + " with Samo Launcher";
+    for (const label of $$("[data-download-label]")) label.textContent = "Get RIFT " + version + " with RIFT Launcher";
     const meta = "Windows 10 and 11 · 64-bit · free";
     for (const el of $$("[data-download-meta]")) el.textContent = meta;
     const pill = $("[data-latest-text]");

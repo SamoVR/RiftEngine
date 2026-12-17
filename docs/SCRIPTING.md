@@ -741,6 +741,45 @@ terrain:ReplaceMaterial(region, 4, Enum.Material.Sand, Enum.Material.Snow)
 print(terrain:WorldToCell(Vector3.new(5, 1, -1)), terrain:CellCenterToWorld(2, 0, -1))
 ```
 
+## VoxelGrid
+
+A `VoxelGrid` is a part made of small coloured cubes that scripts can add and take away, for
+destructible walls, building games and voxel art. Insert one (Insert > Parts > VoxelGrid; it starts as a
+floor) or make it with `Instance.new("VoxelGrid")`. Its position is the middle of the box.
+
+- `GridSize` (Vector3): how many voxels along each side, 1 to 1024. Shrinking it drops what is outside.
+- `VoxelSize`: one voxel's size in studs (1). `Size` is read-only: `GridSize * VoxelSize`.
+- It has every part's colour, material, physics and collision properties. Each voxel has its own colour;
+  up to 255 colours per grid (after that, the nearest one is used).
+
+Voxels are numbered from 0 to `GridSize - 1` along each axis, from the box's lowest corner.
+
+```lua
+local wall = Instance.new("VoxelGrid")
+wall.Anchored = true
+wall.GridSize = Vector3.new(32, 16, 4)
+wall.VoxelSize = 0.5
+wall.Position = Vector3.new(0, 4, 0)
+wall:Fill(Vector3.new(0, 0, 0), Vector3.new(31, 15, 3), Color3.fromRGB(180, 90, 60)) -- corners, both included
+wall:SetVoxel(5, 5, 0, nil)                         -- a Color3, or nil to empty it
+print(wall:GetVoxel(6, 5, 0), wall:GetVoxelCount())  -- its Color3 (nil if empty), how many are full
+wall.Parent = workspace
+
+-- An explosion: empty every voxel within 2 studs, then let go of what no longer holds on.
+local removed = wall:Carve(Vector3.new(0, 4, 0), 2)
+for _, piece in wall:SplitLoose() do
+    piece:ApplyImpulse(Vector3.new(0, 20, 0) * piece:GetMass())
+    game:GetService("Debris"):AddItem(piece, 10)
+end
+print(wall:WorldToVoxel(Vector3.new(0, 4, 0)), wall:VoxelToWorld(Vector3.new(0, 0, 0)))
+```
+
+`Fill` returns how many voxels changed, and `Carve` how many it emptied. `SplitLoose` keeps the largest piece
+that holds together (voxels touching by a face) and makes each other piece a VoxelGrid of its own, just big
+enough, unanchored, where it was, with this grid's properties and speed; it returns them. `Clear()` empties the
+grid. The grid is drawn and collides chunk by chunk (32 voxels a side): only the chunks that change are built
+again. Changes made by the server reach every client, and the voxels are saved with the scene.
+
 ## Animations
 
 Animations work like Roblox's. A model is animated through its **Animator**
@@ -1063,7 +1102,7 @@ returns a Model with a Humanoid, not yet in the world. A **HumanoidDescription**
 RIFT's accessory catalogue, separated by commas (`"top_hat, round_glasses"`). Parent it to the Workspace and it can
 walk at once. See the townspeople in the **Brookfield** example.
 
-**Accessories** are hats, hair, glasses, scarves, backpacks and belts. Players wear the ones they own in Samo Launcher
+**Accessories** are hats, hair, glasses, scarves, backpacks and belts. Players wear the ones they own in RIFT Launcher
 in every game, online too (a game with its own StarterCharacter keeps its look). The catalogue is in RIFT's
 `data/accessories` folder: `top_hat`, `baseball_cap`, `beanie`, `cowboy_hat`, `crown`, `party_hat`, `wizard_hat`,
 `hard_hat`, `viking_helmet`, `headphones`, `cat_ears`, `bunny_ears`, `spiky_hair`, `ponytail`, `long_hair`, `afro`,
@@ -1706,9 +1745,9 @@ box.FocusLost:Connect(function(enterPressed) print(box.Text, enterPressed) end)
 `UIListLayout`: `FillDirection`, `HorizontalAlignment` (`Enum.HorizontalAlignment`), `VerticalAlignment` (`Enum.VerticalAlignment`), `SortOrder`, `Padding` (a `UDim`, as in Roblox, or a `UDim2`). GUI objects have `LayoutOrder`.
 
 
-## Samo Launcher accounts
+## RIFT Launcher accounts
 
-Every player has a Samo Launcher account, and `LauncherService` (RIFT's own, Roblox has none) tells a script the public part of it. `Player.Name` is the account's username and `Player.DisplayName` its display name.
+Every player has a RIFT Launcher account, and `LauncherService` (RIFT's own, Roblox has none) tells a script the public part of it. `Player.Name` is the account's username and `Player.DisplayName` its display name.
 
 ```lua
 local launcher = game:GetService("LauncherService")
@@ -1726,12 +1765,12 @@ end)
 
 `Player.UserId` of a player with an account is the lowest 52 bits of the 64-bit FNV-1a hash of the account id: the same number on every machine and in every game, so it can be a DataStore key. Players without an account are numbered 1, 2, 3, ... as before.
 
-**Safety.** A joining player's launcher gives it a ticket that works once, for five minutes; the host's launcher trades it for that player's public card, and the name, look and account come only from that card, never from what the joiner says. If the ticket can't be checked, a released RIFT refuses the join ("Couldn't check your Samo Launcher account"); a Debug build lets the player in as an unchecked guest under the name it asked for. Scripts can't change `Name`, `DisplayName` or `UserId`, and no script ever sees an email address, friends, roles, sanctions or a login token.
+**Safety.** A joining player's launcher gives it a ticket that works once, for five minutes; the host's launcher trades it for that player's public card, and the name, look and account come only from that card, never from what the joiner says. If the ticket can't be checked, a released RIFT refuses the join ("Couldn't check your RIFT Launcher account"); a Debug build lets the player in as an unchecked guest under the name it asked for. Scripts can't change `Name`, `DisplayName` or `UserId`, and no script ever sees an email address, friends, roles, sanctions or a login token.
 
 
 ### Friends, invites and joining
 
-A game started from Samo Launcher has its friends with it. **F2** opens the friends overlay: who is online, **Invite** while you host, **Join** on a friend hosting the same game, and a few messages with one friend. While a game hosts, the launcher shows friends that they can join it, and **Join** there (or on an invite message) starts the game and joins. Started any other way (by itself, from the editor, from a folder), a game has none of this, F2 does nothing, and nothing else changes: no game needs the launcher. `SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)` (or `All`) turns the overlay off.
+A game started from RIFT Launcher has its friends with it. **F2** opens the friends overlay: who is online, **Invite** while you host, **Join** on a friend hosting the same game, and a few messages with one friend. While a game hosts, the launcher shows friends that they can join it, and **Join** there (or on an invite message) starts the game and joins. Started any other way (by itself, from the editor, from a folder), a game has none of this, F2 does nothing, and nothing else changes: no game needs the launcher. `SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)` (or `All`) turns the overlay off.
 
 `SocialService` works from LocalScripts:
 
@@ -1746,6 +1785,22 @@ end
 `CanSendGameInviteAsync` is `true` only while this player hosts a game the launcher started; a player who joined someone's game can't invite (friends join the host). `GameInvitePromptClosed` never fires yet.
 
 Games can also be opened with a link: `riftengine://play/<game>` starts a game installed through the launcher, and `riftengine://join/<game>/<address>` joins one. The launcher checks the game and the address first.
+
+### Badges
+
+A game's badges are kept by the launcher, each with a key such as `"first-win"`. `BadgeService` works as in Roblox, from Scripts (the server), except that a badge is named by its key, a string, where Roblox uses a number:
+
+```lua
+local badges = game:GetService("BadgeService")
+local function won(player)
+    if not badges:UserHasBadgeAsync(player.UserId, "first-win") then
+        badges:AwardBadge(player.UserId, "first-win")
+    end
+end
+local info = badges:GetBadgeInfoAsync("first-win") -- { Name, Description, IsEnabled }
+```
+
+The launcher speaks for one player, the one signed in on that machine, so these work for that player only: for anyone else (a friend who joined your game) they warn and return `false`. They wait while the launcher answers, so call them where a script may wait. In the editor, or in a game not started from the launcher, nothing is awarded: `AwardBadge` writes `BadgeService: would award <key>` to the output and returns `false`, as do the other two (`GetBadgeInfoAsync` returns an empty `Name` and `IsEnabled = false`). A launcher older than RIFT 0.8.6 has no badges, and the calls warn and return `false`.
 
 ## Save files, settings and the mouse
 
