@@ -5,6 +5,12 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.7
+
+- **Signing in is optional.** RIFT opens and does everything without an account or RIFT Launcher: build, script, play, export and host. Signed in, you also get the community Toolbox, your avatar, invites and crash reports through the launcher. A copy on a computer without the launcher tells you when a new version is out, and a host without the launcher lets players join as guests.
+- `VoxelGrid:LoadVox("assets/house.vox")`: a MagicaVoxel model into a grid, with its colours and its scene's layout, ready to carve and break.
+- **Building with voxels in the editor**: with a VoxelGrid selected, **Build with voxels** in the corner of the viewport adds cubes of voxels where you click and drag, in the colour and size you pick; Shift+click or Erase takes them away. Every stroke is one undo step.
+
 ## 0.8.6
 
 - **Samo Launcher is now RIFT Launcher**, wherever RIFT names it. Nothing else changes: RIFT finds launchers of either name.

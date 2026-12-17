@@ -18,10 +18,12 @@ administrator rights are needed. The launcher also keeps RIFT up to date, and
 its RIFT page is where you uninstall it. Uninstalling never touches your
 projects.
 
-RIFT needs you to be signed in to RIFT Launcher. You can open RIFT from the
-launcher or by itself: opened by itself, it finds the launcher and starts it if
-it is closed. If nobody is signed in, RIFT shows a sign-in screen with a button
-that opens the launcher.
+Signing in is optional. Without an account, or without the launcher, RIFT does
+everything: build, script, play, export and host games (players who join you
+then come in as guests). Signed in to RIFT Launcher, you also get the
+community Toolbox, your avatar as your character, invites to friends, and crash
+reports sent through the launcher. You can open RIFT from the launcher or by
+itself: opened by itself, it finds the launcher if it is running.
 
 ## Your account
 
@@ -299,6 +301,17 @@ Terrain Editor:
 
 Every stroke, Generate and Clear is one undo step (Ctrl+Z). Terrain is saved
 next to the scene as `terrain.bin`.
+
+### Voxels
+
+**Insert > Parts > VoxelGrid** puts a floor of small cubes in the world. With
+a VoxelGrid selected, tick **Build with voxels** in the corner of the viewport:
+a click adds a cube of voxels next to the face under the mouse (or into an
+empty grid), **Erase** or **Shift**+click takes them away, and dragging keeps
+going. Pick the size (1 to 8 voxels a side) and the colour there. Every stroke
+is one undo step. `GridSize` and `VoxelSize` in the Properties panel set how
+many voxels it holds and how big each one is; scripts can do the rest
+(see VoxelGrid in the scripting reference).
 
 ### World Settings and presets
 

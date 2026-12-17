@@ -774,7 +774,9 @@ end
 print(wall:WorldToVoxel(Vector3.new(0, 4, 0)), wall:VoxelToWorld(Vector3.new(0, 0, 0)))
 ```
 
-`Fill` returns how many voxels changed, and `Carve` how many it emptied. `SplitLoose` keeps the largest piece
+`grid:LoadVox("assets/house.vox")` puts a MagicaVoxel model in the grid instead of what was there, with
+its colours, and makes `GridSize` its size (`#2` after the name takes one model of the file); it returns how
+many voxels it has. `Fill` returns how many voxels changed, and `Carve` how many it emptied. `SplitLoose` keeps the largest piece
 that holds together (voxels touching by a face) and makes each other piece a VoxelGrid of its own, just big
 enough, unanchored, where it was, with this grid's properties and speed; it returns them. `Clear()` empties the
 grid. The grid is drawn and collides chunk by chunk (32 voxels a side): only the chunks that change are built
