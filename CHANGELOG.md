@@ -5,6 +5,15 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.8
+
+- **Signing in is required again** while RIFT is in closed beta: the editor opens for someone signed in to RIFT Launcher, updates come through the launcher, and a host admits only players its launcher can check. Optional sign-in from 0.8.7 stays in the code, one switch away, for later.
+
+- **Build Game for Steam and for testers.** Build Game asks what the build is for: a folder, a `.zip` named with the version to send to testers, or Steam, which puts the game in `content/` with a SteamPipe build script and `upload.bat` for steamcmd. The Steam app and depot IDs are kept with the project.
+- **Report a Problem and the guides open in RIFT Launcher**: the bug report form gets this version and the end of the log, and the Editor Guide and Scripting Reference open in the launcher's docs. Without the launcher (or with an older one) they open on GitHub as before.
+
+- **A new look and a new logo.** RIFT's mark is now Shift: two slanted planes, in the editor's icon, window, home screen and the program's .exe. The editor's colours follow the new design; the menu bar shows the project and scene (with a dot for unsaved changes), its git branch and your account; Assets and the Toolbox sit as tabs beside the Explorer in a new layout; and the home screen has a sidebar with the pages, Preferences and the website, under a welcome heading with the search, Open and New project.
+
 ## 0.8.7
 
 - **Signing in is optional.** RIFT opens and does everything without an account or RIFT Launcher: build, script, play, export and host. Signed in, you also get the community Toolbox, your avatar, invites and crash reports through the launcher. A copy on a computer without the launcher tells you when a new version is out, and a host without the launcher lets players join as guests.

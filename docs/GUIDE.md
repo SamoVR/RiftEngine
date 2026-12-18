@@ -18,12 +18,10 @@ administrator rights are needed. The launcher also keeps RIFT up to date, and
 its RIFT page is where you uninstall it. Uninstalling never touches your
 projects.
 
-Signing in is optional. Without an account, or without the launcher, RIFT does
-everything: build, script, play, export and host games (players who join you
-then come in as guests). Signed in to RIFT Launcher, you also get the
-community Toolbox, your avatar as your character, invites to friends, and crash
-reports sent through the launcher. You can open RIFT from the launcher or by
-itself: opened by itself, it finds the launcher if it is running.
+During the closed beta RIFT needs you to be signed in to RIFT Launcher. You can
+open RIFT from the launcher or by itself: opened by itself, it finds the
+launcher and starts it if it is closed. If nobody is signed in, RIFT shows a
+sign-in screen with a button that opens the launcher.
 
 ## Your account
 
@@ -565,6 +563,15 @@ My Game.exe      the RIFT player, renamed, with the game's icon (Project Setting
 data/            the engine files the game needs
 <Game>.riftgame  everything of the game, encrypted
 ```
+
+**For** picks what the build is for:
+
+- **A folder to zip and share**: the folder above.
+- **Testers: a .zip to send**: the folder, and `<Game> <version>.zip` beside it, ready to send to testers.
+- **Steam: a SteamPipe upload**: enter the game's Steam **app ID** and **depot ID** (Steamworks > your app >
+  SteamPipe > Depots; they are kept in `project.json`). The game goes into `Builds/Steam/content`, with
+  `scripts/app_build_<app>.vdf` and `upload.bat` beside it. Run `upload.bat <your Steam build account>` with
+  `steamcmd` from the Steamworks SDK on PATH, then set the build live in Steamworks.
 
 Zip the folder and share it; nothing else has to be installed. Building again
 into the same folder replaces the previous build, and RIFT refuses to build into
