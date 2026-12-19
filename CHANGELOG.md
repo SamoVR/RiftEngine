@@ -5,6 +5,14 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.10
+
+- **The Echo logo**: RIFT's icon, window icon, setup, banner and website logo, and the start card, which now reads "RIFT Engine" with the version under it.
+- **New sounds**: footsteps, landing, jumping, climbing and dying are recorded sounds now, with several footsteps that take turns so walking never repeats one. The editor has its own quiet sounds for playing, stopping, saving, finished builds and errors; Preferences > Viewport > Interface sounds turns them off or sets their volume. All are CC0, from Kenney (data/legal/SOUNDS.txt).
+- Ctrl+Shift+T opens again the script tab you closed last, at the same line.
+- The status bar shows when there are unsaved changes, and how long ago you last saved.
+- RIFT finds RIFT Launcher in its new place (RiftLauncher.exe in Programs\RiftLauncher) as well as the old one. The website links go to samovr.github.io.
+
 ## 0.8.9
 
 - The rest of the new editor look: a RIFT start card (the Shift mark on violet), recent projects as picture cards on Home, Output's Info, Warnings and Errors counters, a Perspective, Lit and Snap bar over the 3D view, a script Outline beside Properties with a Lua status line, and outline icons in the Explorer.

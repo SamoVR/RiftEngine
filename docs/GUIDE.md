@@ -12,7 +12,7 @@ of its own.
 
 ## Installing and updating
 
-RIFT comes with [RIFT Launcher](https://samovr.github.io/Launcher/). Install the launcher, make
+RIFT comes with [RIFT Launcher](https://samovr.github.io/riftlauncher/). Install the launcher, make
 your free account, then open its **RIFT** page and press **Install**. No
 administrator rights are needed. The launcher also keeps RIFT up to date, and
 its RIFT page is where you uninstall it. Uninstalling never touches your
@@ -455,6 +455,7 @@ A **Script** is an object in the Explorer and a `.lua` file in the scene's
 - **Suggestions** pop up as you type, and after `.` or `:`: the Lua keywords, the API (`game`, `workspace`, `Vector3.new`, `Enum.Material.Grass`, ...), the names in your file, and the members of what is before the dot: `workspace.Map.` lists Map's children, properties and events, `game:GetService("Players").` the Players service's, `script.Parent.` those of the script's part, and simple locals (`local door = workspace.Door`) are followed too. Tab or Enter takes one; Ctrl+Space asks for them.
 - Enter after `then`, `do`, `else`, `repeat` or `function()` indents the next line and adds the `end` (or `until`) if the script has none for it yet (Preferences > Scripts > Close brackets, quotes and blocks). Selecting a word marks it everywhere in the script.
 - Ctrl+S saves (while playing it saves just that file, and the script [starts again at once](SCRIPTING.md#hot-reload)); Ctrl+F finds and replaces in the file: Enter (or F3) goes to the next match, Shift+Enter (or Shift+F3) to the previous one, and the box keeps the focus until Esc or a click elsewhere. Every match is marked, and the box says which one you are at ("3 of 12"). Ctrl+G goes to a line by its number; the +/- buttons change the text size.
+- The **Outline** tab beside Properties lists the script's functions (click one to go there) and everything that looks wrong in it. Ctrl+Shift+T opens again the script tab you closed last, at the line you were on.
 - **Find in Scripts** (Ctrl+Shift+F, also in the View menu) searches every script of the scene as you type; click a result to open the script at that line. Replace All changes them all (in the editor; saving writes them).
 - The files are plain Lua, so you can also edit them in VS Code or any other editor: changes are picked up within a second. If a script was changed on disk *and* has unsaved edits in RIFT, your RIFT version is kept and you are told.
 - Duplicating or pasting an object gives its scripts their own copies of the files.
