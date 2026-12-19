@@ -5,6 +5,11 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.11
+
+- Gentle motion: Home and Preferences pages fade and rise into place, the ribbon's buttons fade in when you change tabs, and its buttons sink a little when pressed.
+- Home and the setup read "RIFT Engine" with only the version under it.
+
 ## 0.8.10
 
 - **The Echo logo**: RIFT's icon, window icon, setup, banner and website logo, and the start card, which now reads "RIFT Engine" with the version under it.
