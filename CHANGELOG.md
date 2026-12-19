@@ -5,6 +5,10 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.8.9
+
+- The rest of the new editor look: a RIFT start card (the Shift mark on violet), recent projects as picture cards on Home, Output's Info, Warnings and Errors counters, a Perspective, Lit and Snap bar over the 3D view, a script Outline beside Properties with a Lua status line, and outline icons in the Explorer.
+
 ## 0.8.8
 
 - **Signing in is required again** while RIFT is in closed beta: the editor opens for someone signed in to RIFT Launcher, updates come through the launcher, and a host admits only players its launcher can check. Optional sign-in from 0.8.7 stays in the code, one switch away, for later.
