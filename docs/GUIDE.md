@@ -13,7 +13,7 @@ of its own.
 ## Installing and updating
 
 RIFT comes with [RIFT Launcher](https://samovr.github.io/riftlauncher/). Install the launcher, make
-your free account, then open its **RIFT** page and press **Install**. No
+your free account (during the closed beta that takes an invite), then open its **RIFT** page and press **Install**. No
 administrator rights are needed. The launcher also keeps RIFT up to date, and
 its RIFT page is where you uninstall it. Uninstalling never touches your
 projects.
@@ -232,9 +232,9 @@ project** keeps it with the project for every scene in it.
 **Lighting** in the Explorer holds what the game looks like: `HDR`, `SoftShadows`,
 `AmbientOcclusion` and `ScreenSpaceReflections` are switches in its properties, and
 post effects are objects inside it (**Insert > Post Effects**: Bloom, Sun Rays, Color
-Correction, Blur, Depth Of Field). New projects start with these on, and a little
-bloom and sun rays. Projects from before RIFT 0.4 keep their old look until you
-turn them on.
+Correction, Blur, Depth Of Field). `HDR` and `SoftShadows` are on to begin with; the
+other two are off until you turn them on. A Baseplate project also starts with a
+little bloom and sun rays.
 
 Each can also be turned off for this computer alone, without changing the game: the
 **Graphics** group on the ribbon's **View** tab (and **Preferences**), and **Graphics**
@@ -594,7 +594,7 @@ Edit > Preferences (Ctrl+,), by category:
 | Appearance | Interface size, accent colour, tooltips, statistics, which panels are shown, resetting the layout |
 | Viewport | Grid, GUI preview, shadows, wireframe, anti-aliasing, V-Sync, frame rate limit, slowing down in the background, camera speed, sensitivity, field of view, inverted mouse |
 | Editing | Snapping and its steps, local axes |
-| Scripts | Text size, tab width, whitespace, mini map, closing brackets, the external editor (for example VS Code), the live link for AI assistants and other programs on this computer ([how it works](ENGINE.md#the-live-link)) |
+| Scripts | Text size, tab width, whitespace, mini map, closing brackets, the external editor (for example VS Code), the live link for other programs on this computer ([how it works](ENGINE.md#the-live-link)) |
 | Playing | Clearing the Output, saving before playing, hot reload of scripts, pausing on script errors |
 | Output | Game time on each line, how many lines to keep |
 | Source Control | Where git is, git for new projects, pushing after each commit |
@@ -612,13 +612,13 @@ stored in `%APPDATA%\RIFT\settings.json`.
 `RiftPlayer.exe` can check a project without anyone at the screen, for a batch file or a build server:
 
 ```
-RiftPlayer --check "C:\\My Game"                 syntax errors and missing scripts, nothing runs (exit code 1 if any)
+RiftPlayer --check "C:\My Game"                 syntax errors and missing scripts, nothing runs (exit code 1 if any)
 RiftPlayer --check script.lua                    one file
-RiftPlayer "C:\\My Game" --run-for 30              plays for 30 seconds and quits (exit code 2 if a script had an error)
-RiftPlayer "C:\\My Game" --run-for 30 --screenshot shot.png
-RiftPlayer "C:\\My Game" --screenshot-at 2:door.png --screenshot-at 8.5:roof.png
-RiftPlayer "C:\\My Game" --size 1280x720 --windowed --no-pause-on-blur
-RiftPlayer "C:\\My Game" --run-for 10 --fixed-timestep 60
+RiftPlayer "C:\My Game" --run-for 30              plays for 30 seconds and quits (exit code 2 if a script had an error)
+RiftPlayer "C:\My Game" --run-for 30 --screenshot shot.png
+RiftPlayer "C:\My Game" --screenshot-at 2:door.png --screenshot-at 8.5:roof.png
+RiftPlayer "C:\My Game" --size 1280x720 --windowed --no-pause-on-blur
+RiftPlayer "C:\My Game" --run-for 10 --fixed-timestep 60
 ```
 
 - `--screenshot-at <seconds>:<file>` takes a picture at that moment; give it as often as you like. The game quits after the last one unless `--run-for` is longer.
@@ -627,7 +627,7 @@ RiftPlayer "C:\\My Game" --run-for 10 --fixed-timestep 60
 - `--fixed-timestep [rate]` moves the game on by exactly 1/rate of a second every frame (60 if left out), however long the frame took, so the same run gives the same times on any machine.
 
 What scripts print goes to the console. From PowerShell, end the line with `| Out-Host` so that it waits for the end.
-A game's `print` and `warn` lines also go to its log file, in `%APPDATA%\\RIFT Games\\<name>\\logs`.
+A game's `print` and `warn` lines also go to its log file, in `%APPDATA%\RIFT Games\<name>\logs`.
 
 ## Keyboard shortcuts
 

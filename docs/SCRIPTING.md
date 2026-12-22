@@ -1490,7 +1490,7 @@ Color3). Keys are whatever the script passes: `"Player_" .. player.UserId`, as i
 data apart. Everything is saved on this computer, in one JSON file per data store:
 
 - a built game: `%APPDATA%\<game>\DataStores\` (saves from before 0.8, in `%APPDATA%\RIFT Games\<game>\datastores\`, are copied there once);
-- Play in the editor: `%APPDATA%\RIFT\datastores\<game>\`, and only with **Enable Studio Access to API Services** on in Game Settings > Security. Off (the default), every call fails with Roblox's `502` "Studio access to APIs is not allowed" error, so playtests never change saved data.
+- Play in the editor: `%APPDATA%\RIFT\datastores\<game>\`, and only with **Enable Studio Access to API Services** on in Project Settings > Security. Off (the default), every call fails with Roblox's `502` "Studio access to APIs is not allowed" error, so playtests never change saved data.
 
 Nothing is sent anywhere: a game that wants its saves online calls its own server with `HttpService` instead.
 
