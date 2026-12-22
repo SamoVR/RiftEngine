@@ -5,6 +5,97 @@ GitHub release page show the section of the version being installed.
 
 RIFT is in **beta**: versions are 0.x until the engine is complete.
 
+## 0.9.0
+
+- **Compressed textures**: colour, roughness and AO maps stay compressed in video memory (BC1, or BC3 with see-through pixels), an eighth of the size: Canyon's rock and cliff maps take 26 MB instead of 208 MB. The first load compresses them and keeps the result in the user folder's "texture cache", so later loads skip decoding the pictures. Normal maps and terrain layers are kept as they were.
+- **Occlusion culling**: a solid part wholly hidden behind walls, hills or other parts is not drawn. In Brookfield at street level that is up to a third of the town's parts. A part a moving wall uncovers shows a frame or two late.
+- Fixed: a glint one pixel wide, there for a single frame, no longer flashes through the bloom.
+- `SpringConstraint` has `LimitsEnabled`, `MinLength` and `MaxLength`: it stops hard at those lengths, however weak or strong the spring.
+- **UniversalConstraint, CylindricalConstraint, PlaneConstraint and TorsionSpringConstraint**: drive shafts, drills and suspension legs, things that stay on a flat plane, and doors that close by themselves.
+- A **ForceField** is visible: a shimmering bubble around its character, unless `Visible` is off.
+- Fixed: a model's `PrimaryPart` set by a script is there in its clones and for the players too, nil takes it away, and in Properties it is picked from parts instead of attachments.
+- Fixed: a hinge's or slider's motor kept running after a script set `ActuatorType` back to None.
+- **UITextSizeConstraint** keeps `TextScaled` text between `MinTextSize` and `MaxTextSize`.
+- **Rich text**: turn on `RichText` and tags in a label's, button's or text box's Text change how parts of it look: bold, italic, underlined, coloured, bigger, outlined, highlighted and more. `ContentText` reads it without the tags.
+- Text can be typed out letter by letter (`MaxVisibleGraphemes`), end in dots where it does not fit (`TextTruncate`), and have its lines further apart (`LineHeight`).
+- Wrapped text aligns each of its lines, not only the block, and a `UIPadding` in a text element keeps the text off its edges.
+- **AutomaticSize**: GUI elements as big as their text and what is inside them, and `AutomaticCanvasSize` for scrolling frames. `TextService:GetTextSize` and `GetTextBoundsAsync` measure text as it is drawn.
+- **Flex layouts**: a `UIListLayout` can wrap into more rows, fill or spread out free room (`HorizontalFlex`, `VerticalFlex`, `ItemLineAlignment`), and a **UIFlexItem** lets one element grow or shrink. `UIGridLayout` has `FillDirection`, `FillDirectionMaxCells`, `StartCorner` and alignments. Both say how big they came out (`AbsoluteContentSize`).
+- **CanvasGroup**: a frame that fades, tints and rounds its corners as one picture with everything in it.
+- **Models collide as they look**: a new MeshPart's `CollisionFidelity` is `Default`, its exact shape while it is anchored and up to 8 convex pieces while it moves, so chairs, arches and rings that fall keep their hollows (`PreciseConvexDecomposition`: up to 24). MeshParts already in your scenes stay as they were.
+- Fixed: rays, `Touched` and collision groups did not know which MeshPart they had met when its `CollisionFidelity` was Hull or PreciseConvexDecomposition.
+- Fixed: `PlanarReflections` on water no longer jump when the middle of the view leaves the water while some of it is still in the picture.
+- Fixed: in a narrow script editor, the path or error at the bottom ran into the cursor's position.
+- **Check movement** (Project Settings > Engine limits, off by default): online, the host refuses a joined player's moves through walls or higher than a jump, and puts the character back on their screen too.
+- **Terms of Use**, version 3: the part about privacy now covers RIFT Launcher accounts, what friends can see, and crash reports. RIFT asks you to accept them once more.
+- **The script editor warns of values of the wrong type** as you type: `local speed: number = "fast"`, a call that gives a string where a typed parameter wants a number, or `part.Anchored = "yes"`. Only plain values, and only where it is sure.
+- **A debugger for games that run on their own**: Test > Attach Debugger stops Run in Player, or a build made with "Testers can attach the debugger", at the editor's breakpoints, on the same screen as Play. Run in Player with breakpoints set attaches by itself. RiftPlayer takes `--debug` and `--debug-wait`.
+- **The tutorial makes a whole first game**: the part you place becomes a goal (Write It for Me puts in the script, or type your own), you play and walk to it, and touching it shows "You win" on the screen. It ends on Build Game.
+- **Densities are the real ones**: water is 1, Plastic 0.7, Wood 0.35, Ice 0.92, Metal 7.85, as in Roblox. Before, every material's was 1.43 times that, so Plastic and Ice sank in water like stone does. Parts that go by their Material are all 30% lighter than before (so among themselves they fall and push as they did); a part with its own Density weighs as before. `GetMass()` and `Mass` are the part's own weight by its shape (they gave its box's, and everything welded to it); `AssemblyMass` is all of it. Scripts reading `Density` get the Material's when the part has none of its own, and switching CustomPhysicalProperties on starts from the Material's values.
+- `Terrain:FillBlock`, `FillBall` and `FillCylinder` too big for one edit are an error a script sees (and can `pcall`), not only a warning in the output.
+- Fixed: a sea with waves (WaterWaveSize over 0.25) mirrored the world only in patches where a wave crossed its middle height, with dark lines between them. The whole wavy surface mirrors now.
+- Fixed: a game (or the editor) without its `data` folder says so instead of crashing.
+- **Camera paths for cutscenes and trailers**: a **CameraPath** holds **CameraKey**s (a place, a direction and a field of view at a time), and the camera flies smoothly through them. In the editor, **Add Key** makes a key from the view, **Preview** flies the view along the path, and the path is drawn while it is selected. A LocalScript plays it with `:Play()` (the camera goes back when it ends), and `RiftPlayer --camera-path Intro --no-gui --record intro.mp4` films it without the game's GUI.
+- **Videos of a game**: `RiftPlayer "My Game" --run-for 20 --record trailer.mp4` records the run at a steady 60 frames a second, however slow the PC is, or every frame as a picture. No sound yet.
+- **Solid shapes from scripts**: `part:UnionAsync(parts)`, `SubtractAsync` and `IntersectAsync` join, cut and overlap parts while the game runs, and `GeometryService` has the same. The result is a MeshPart that is its own shape: saved, copied and sent to players with no file to keep. The editor's Union is faster too, and only faces that are really cut get more triangles.
+- **Games in more languages**: a **LocalizationTable** names a `.csv` file with a row for each text and a column for each language, and GUI text and prompts are shown in the player's language, `Score: {1}` included. **Collect Texts** fills the file from a scene, tests can run in any of its languages, and players pick theirs in the settings. `LocalizationService`, `Player.LocaleId` and `AutoLocalize` work, and Japanese, Chinese, Korean and Thai are drawn with Windows' own letters.
+- **Menus with a controller**: Select goes to a game's buttons; the left stick or the D-pad moves from one to the next, A presses, B leaves, and lists scroll along. A game's own menu starts on its first button. `GuiService.SelectedObject`, `Selectable`, `SelectionOrder`, `NextSelectionUp` and the rest, `SelectionImageObject`, `SelectionGained` and `SelectionLost` work as in Roblox. Pressing Select again gives the pointer, as before.
+- Fixed: a copy of a model has its own `PrimaryPart`, a copied BillboardGui its own `Adornee` and a copied IKControl its own `Target`, when those are inside what was copied; they pointed at the original's.
+- **Buoyancy**: loose parts float or sink in terrain water by their Density, bob and settle, carry what stands on them, and drift where the water flows. `EnableFluidForces` turns it off for a part.
+- **Collision groups**: put parts in groups with `CollisionGroup`, and say which groups pass through each other in World Settings > Collision Groups or with `PhysicsService`. Rays and overlap checks can go by a group too.
+- What scrolls in a ScrollingFrame is never smaller than the frame, as in Roblox: `CanvasSize` 0 across is the frame's own width.
+- The Canyon example uses all of RIFT's graphics features again (global illumination, reflections, ambient occlusion, volumetric light, tessellation, temporal anti-aliasing, clouds, sun rays), and its bushes are no longer black.
+- Docs: where a built game saves its DataStores, and the list of what RIFT has of Roblox's API, are right again.
+- Fixed: the sun's glow and its rays no longer shine through walls, cliffs and models that hide the sun.
+- Fixed: `PlanarReflections` left out the sky, so water and polished floors mirrored a black one with a hard edge.
+- **Better water**: with realistic lighting, water has moving ripples and gusts of wind, threads of light on its bed, and shows lamps on its waves. A `WaterWaveSize` from 0.25 to 20 makes deep water a sea, with high waves, foam and light in their crests, while shallow water by the shore stays calm. Water is as good seen through a portal.
+- Fixed: in a recorded video or a run with `--fixed-timestep`, scripts that need long for a frame finish it. They were put off to later frames as in a live game, so the camera and what it films fell behind.
+- Fixed: `TemporalAntiAliasing` drew a thin bright line around things and hardly calmed the noise in shadows and hazy air. Its frames now really blend into one, also far from the middle of the world.
+- **Seamless portals**: what is seen through a portal is lit, reflected, blended and glowing exactly as if you stood there, with real water, shadows, smoke, ambient occlusion and light in the air, and nothing changes in the frame you go through.
+- **LightingZone**: a part with its own sun, sky, haze, weather, bloom and colour correction for everyone inside it, and for whoever looks in through a portal. For dimensions, caves and rooms where it is always night.
+- **Saves are whole or not at all**: scenes, terrain, scripts, project settings, animations and save slots are written beside the old file and then swapped in, so a crash or a full disk leaves the old one. A save that fails says so. Terrain or a DataStore file that could not be read is set aside instead of being overwritten.
+- **Data stores**: two stores whose names differ only in signs or capitals (`Inv.v1`, `INV_V1`) no longer share a file, and a script gets an error when its data could not be saved or read.
+- **Players cannot crash a server**: a message no RIFT would send ends that player's connection, not the game. Prompts and click detectors count only when the player is alive and in reach.
+- `Player:Kick` puts off the player it is called on, not everybody, and tells them the reason.
+- A player the server teleports stays there, and what is taken out of the world leaves it for the players too.
+- Fixed: handlers that destroyed what their event was about (a tool, a prompt, a seat, a character) could crash the game.
+- Fixed: scripts could crash RIFT through the metatables of its own types, stopped threads, deeply nested tables or JSON, and a full memory. `getmetatable` gives "The metatable is locked" for them, as in Roblox, and the time limit counts inside metamethods and sorting too.
+- A table that holds itself can be sent through events and remotes (the inner one arrives as nil), a finished tween can be played again, and `x = -i` before a label is no longer a syntax error.
+- Fixed: huge, infinite or far-off numbers given to terrain functions damaged memory. `WriteVoxels`, `FillRegion`, `ReplaceMaterial` and `FillWedge` show at once and reach the players.
+- A project from someone else cannot make RIFT read files outside its folder through odd asset paths.
+- A game with several scenes finds them by name whatever the case, also when built. Closing a server's window runs `BindToClose` first.
+- Uninstalling with "remove settings" keeps your saved models, presets, plugins and game saves.
+- Fixed: Restart in the pause menu used the menu of the game it had just ended, and changing a sound's effects while it played could crash.
+- Fixed: a ViewportFrame could draw with a MaterialVariant that was just destroyed, and crash.
+- Fixed: a damaged glTF model with endless nesting could end RIFT; it is reported now.
+- Fixed: the grid was missing in the 3D view when something was drawn before it a certain way.
+- Fixed: a part with textures lost them, or did not fade, as soon as its `Transparency` was above 0.
+- Fixed: a Decal on glass with only the sky behind it was not seen.
+- Fixed: a Highlight, even one switched off, hid decals on a Viewmodel.
+- Fixed: `Terrain:Clear()` left the plants of a Scatter in the air, and terrains of closed scenes stayed in graphics memory.
+- Fixed: copies made in the editor (Duplicate, Paste, Toolbox) point at their own parts: a pair of portals leads to each other, a model has its own `PrimaryPart`.
+- Fixed: grouping, ungrouping or moving a Folder moved the parts in it, and a part copied from inside a model was pasted somewhere else.
+- Fixed: undoing the delete or ungroup of several objects puts them back in their order.
+- Fixed: Reset to defaults in Preferences forgot which projects are trusted, and trusted every recent one at the next start.
+- The script editor no longer warns about `Players`, `RunService` and the other ready-made names, `goto`, names used only inside backtick text, function types, `<T>`, a text box's `CaptureFocus`, or methods of things it only guessed from their name.
+- Fixed: a part put into a moving part during play had no physics.
+- Fixed: a character that was limp when it was loaded again or destroyed could not go limp again, or did not come back.
+- Fixed: an imported FBX animation moved the hips about 28 times too far, and turned an R6 character's legs by the knee.
+- **Better smoke**: it is lit evenly without seams, white smoke is white in the shade too, and it has lumps with light and shade instead of a smooth blob with an edge.
+- Fixed: Neon glows without a `BloomEffect` when `Lighting.HDR` is on, as it was meant to.
+- **One bar at the top instead of two**: the menus, the place's name and your account are in the window's title bar. Dragging, double-clicking, snapping and the snap layouts over the maximise button work as everywhere in Windows. Preferences > Appearance > Menus in the title bar turns it off and brings Windows' own bar back.
+- Icons in the editor: the Output's warnings and errors have theirs back (a `?` stood there), and every + is one size and lines up in menus.
+- Ticked boxes are violet like everything else that is on, not blue.
+- Explorer rows are higher and easier to hit, and its right-click menus have the same spacing as every other menu.
+- Project Settings keeps Save in sight in a low window (the settings scroll), and the buttons in Preferences no longer lie on top of each other: Project Settings and World Settings moved to the list on the left.
+- Properties in a narrow panel no longer draws Open Script over the object's name; World Settings says what its first lines are.
+- **Faster big worlds**: 30,000 parts that stay still take a third of the time they took in every frame, 100,000 less than half.
+- **Faster portals and lamps**: many portals in view, or many `Volumetric` lamps, in a world of many parts take less than half the time.
+- Fixed: an explosion with a very large `BlastRadius` stopped the game for over half a second.
+- Fixed: a StarterCharacter whose Humanoid has `Archivable` off crashed the game. The default character is used, and the Output says why.
+- Fixed: closing the editor during a test with players could crash it.
+- Fixed: terrain textures needed OpenGL 4.2; everything runs with 3.3 again.
+
 ## 0.8.11
 
 - Gentle motion: Home and Preferences pages fade and rise into place, the ribbon's buttons fade in when you change tabs, and its buttons sink a little when pressed.

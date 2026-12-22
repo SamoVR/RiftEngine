@@ -345,7 +345,9 @@ for 1 and a PointLight for 6 of 14), also with `Shadows` off; what the light shi
 
 **Sky** (in Lighting): `SkyboxBk`, `SkyboxDn`, `SkyboxFt`, `SkyboxLf`, `SkyboxRt`, `SkyboxUp` are six pictures that make the sky (any left empty: the drawn sky shows there); `CelestialBodiesShown` draws the sun and the moon; `SunAngularSize` (21) and `MoonAngularSize` (11) are how big they look in degrees; `StarCount` (3000) is how many stars there are at night. Below the horizon the sky is haze, never black.
 
-**Post effects** are objects in Lighting; scripts change them like anything else, and `Enabled` turns each off:
+**LightingZone** (in a part): whoever is inside the part's box has this light instead of Lighting's, and so has what is seen of the place through a portal. It has Lighting's `ClockTime`, `Brightness`, `SunColor`, `GlobalShadows`, `ShadowSoftness`, `Ambient`, `OutdoorAmbient`, `SkyColor`, `HorizonColor`, `ExposureCompensation`, fog and `Environment` scales, and takes a Sky, Atmosphere, Clouds, Weather and post effects of its own. Of zones inside each other the smallest counts; `Enabled` turns one off. The other switches stay on Lighting.
+
+**Post effects** are objects in Lighting or a LightingZone; scripts change them like anything else, and `Enabled` turns each off:
 
 | Class | Properties |
 |---|---|
@@ -717,8 +719,18 @@ terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(110, 160, 70))
 terrain:Clear()
 ```
 
+One edit reaches at most 16,777,216 voxels (such as 1024 x 256 x 512 studs): a bigger one, or one far out past a
+million voxels from the middle, is an error and changes nothing. Fill a big world in pieces.
+
 Its water: `WaterColor`, `WaterTransparency`, `WaterFlow`, `WaterWaveSize` (how high the waves are, in
-studs, 0.12; 0 is still water) and `WaterWaveSpeed` (10; 0 stops them).
+studs, 0.12; 0 is still water) and `WaterWaveSpeed` (10; 0 stops them). From a `WaterWaveSize` of 0.25 up to
+20, realistic water is a sea: its surface goes up and down, with foam on high crests. That is only how it
+looks: swimming and floating still go by the level it would have without waves.
+
+Loose parts float in it when their `Density` is below 1 (Plastic, Wood and Ice do, Brick and Metal sink): half under water at
+0.5, a quarter at 0.25. A load presses them deeper, water slows them down, and `WaterFlow` takes them along.
+`EnableFluidForces` off: the water does nothing to that part. Parts welded together float as one, by the
+`EnableFluidForces` of the part the others are in.
 
 Terrain materials: Grass, LeafyGrass, Ground, Mud, Sand, Sandstone, Rock,
 Slate, Basalt, Limestone, CrackedLava, Salt, Snow, Glacier, Ice, Asphalt,
@@ -874,6 +886,27 @@ print(part:GetMass())
 part.AssemblyLinearVelocity = Vector3.new(0, 30, 0) -- and of everything welded to it
 ```
 
+**Joining and cutting parts**: `part:UnionAsync(parts, fidelity)` makes one solid of the part and the others,
+`part:SubtractAsync(parts, fidelity)` cuts the others out of it, and `part:IntersectAsync(parts, fidelity)` keeps only
+what is in all of them. Each gives a new MeshPart with the part's looks and physical properties and leaves the parts
+as they are; put it in the world and destroy what it replaces:
+
+```lua
+local drill = workspace.Drill
+local ok, wall = pcall(function() return workspace.Wall:SubtractAsync({ drill }) end) -- an error when nothing would be left
+if ok then
+    wall.Name = "Wall"
+    wall.Parent = workspace
+    workspace.Wall:Destroy()
+end
+```
+
+`fidelity` is an `Enum.CollisionFidelity` (`Default` without it: the exact shape while Anchored, convex pieces while it
+moves). The result has one colour and material, `part`'s. It is made at once, so scripts wait for it: a few blocks
+take no time to notice, but joining balls and detailed models does. A result can be cut again; each cut adds triangles,
+so cut the first part with everything in one call when you can. Imported models work if they are closed.
+`GeometryService:UnionAsync(part, parts, options)` and the others give the same in a table.
+
 **Breaking parts** (RIFT): `part:Fracture(point, options)` puts pieces in the part's place and destroys it, with
 everything in it. The pieces fit together exactly, are smaller near `point` (a world position), and keep the part's
 name, colour, material, other looks, physical properties and speed. What breaks, how much it takes and what happens
@@ -903,6 +936,28 @@ every player gets them; each is drawn on its own, so clear away what nobody need
 counts; parts welded into the same body do not touch each other), **TouchEnded**
 when they separate. `part:GetTouchingParts()` lists what touches it now.
 
+**Collision groups** let some parts pass through others. A part is in the group its
+`CollisionGroup` names (`"Default"` until you change it), and `PhysicsService` makes the
+groups and says which of them collide:
+
+```lua
+local PhysicsService = game:GetService("PhysicsService")
+PhysicsService:RegisterCollisionGroup("Team door")
+PhysicsService:RegisterCollisionGroup("Team")
+PhysicsService:CollisionGroupSetCollidable("Team door", "Team", false)
+
+game.Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(function(character)
+        character:WaitForChild("HumanoidRootPart").CollisionGroup = "Team" -- walks through the team's doors
+    end)
+end)
+```
+
+A character is in its `HumanoidRootPart`'s group. There can be 32 groups. They are saved with
+the place, so they can also be made in the editor (**World Settings > Collision Groups**).
+`Touched` still fires between parts that pass through each other, unless
+`workspace.TouchesUseCollisionGroups` is on. Characters never bump into each other, whatever their groups.
+
 **Raycasts**:
 
 ```lua
@@ -916,7 +971,8 @@ end
 ```
 
 `RaycastParams`: `FilterDescendantsInstances`, `FilterType` (Exclude / Include),
-`RespectCanCollide`, `:AddToFilter(instances)`.
+`RespectCanCollide`, `CollisionGroup` (parts whose group passes through this one are
+not hit), `:AddToFilter(instances)`.
 
 `workspace:GetPartBoundsInBox(cframe, size)` and `workspace:GetPartsInPart(part)`
 return the parts in a box.
@@ -941,7 +997,7 @@ runs (and reach every player who joined), and they are saved with the scene.
 | `AllowSleep` | true | parts at rest stop being simulated until something touches them |
 | `SleepThreshold`, `SleepDelay` | 0.03, 0.5 | RIFT: a part is at rest when nothing of it moves faster than this (studs/s), and sleeps after this many seconds of it |
 | `DetailDistance` | 1 | how far meshes and small parts keep their detail, times the usual |
-| `RenderDistance` | 0 | RIFT: parts farther from the camera than this (studs) are not drawn. 0: no limit |
+| `RenderDistance` | 0 | RIFT: parts farther from the camera than this (studs) are not drawn. 0: no limit. Without it too, a solid part wholly behind walls, hills or other parts is left out, and meshes far away are drawn with fewer triangles. |
 | `LinearDamping`, `AngularDamping` | 0.05, 0.1 | how fast loose parts lose speed and spin by themselves, a second |
 | `MaxLinearSpeed`, `MaxAngularSpeed` | 500, 2700 | studs/s and degrees/s that loose parts never go past |
 | `TerrainFriction`, `TerrainElasticity` | 0.7, 0 | how the terrain grips and bounces what slides on it |
@@ -973,33 +1029,38 @@ A part with `CustomPhysicalProperties` off weighs, grips and bounces as its `Mat
 (Insert, `Instance.new`) start with it off; parts saved before RIFT 0.7.7 have it on, so they keep the
 `Density`, `Friction` and `Elasticity` they were built with. Setting one of those three from a script turns it
 on, and so does `part.CustomPhysicalProperties = PhysicalProperties.new(density, friction, elasticity)`;
-`= nil` turns it off. Reading it gives a `PhysicalProperties`, or nil.
+`= nil` turns it off. Reading it gives a `PhysicalProperties`, or nil. `part.Density`, `Friction` and `Elasticity`
+read what the part goes by (its Material's while it has none of its own), as does `part.CurrentPhysicalProperties`;
+`PhysicalProperties.new(Enum.Material.Wood)` gives a Material's. Turning `CustomPhysicalProperties` on, in the
+editor or by setting one of the three, starts the others from the Material's.
 
-The values are Roblox's densities and frictions, scaled so that Plastic is what every part always was
-(Density 1 = 100 kg per cubic stud, Friction 0.5). Two touching parts grip with the square root of their two
+Densities are the real ones, as in Roblox: water is 1, so a part lighter than that floats. In physics, Density 1
+is 100 kg a cubic stud. `part:GetMass()` and `part.Mass` are its own: Density times the volume of its shape (a ball
+or a cylinder is lighter than its box, a wedge half of it); `part.AssemblyMass` adds every part welded to it.
+Frictions are Roblox's scaled so that Plastic's is 0.5. Two touching parts grip with the square root of their two
 frictions multiplied; they bounce with the larger elasticity. Only Rubber bounces.
 
 | Material | Density | Friction |
 |---|---|---|
-| Plastic, Neon, ForceField | 1 | 0.5 |
-| SmoothPlastic | 1 | 0.33 |
-| Fabric | 1 | 0.58 |
-| Rubber | 1.86 | 2 (Elasticity 0.6) |
-| Wood, WoodPlanks | 0.5 | 0.8 |
-| Ice / Glacier | 1.31 | 0.03 / 0.08 |
-| Grass, LeafyGrass / Ground | 1.29 | 0.67 / 0.75 |
-| Mud, Snow | 1.29 | 0.5 |
-| Water | 1.43 | 0.1 |
-| Sand / Salt | 2.29 / 3.09 | 0.83 |
-| Brick | 2.74 | 1.33 |
-| Asphalt | 3.37 | 1.33 |
-| Glass / Concrete / Pebble | 3.43 | 0.42 / 1.17 / 0.67 |
-| Marble | 3.66 | 0.33 |
-| Granite, Slate | 3.84 | 0.67 |
-| Cobblestone, Rock, Sandstone, Limestone, Pavement | 3.84 | 0.83 |
-| Basalt / CrackedLava | 3.84 | 1.17 / 1.08 |
-| Foil | 3.86 | 0.67 |
-| Metal / DiamondPlate / CorrodedMetal | 11.2 | 0.67 / 0.58 / 1.17 |
+| Wood, WoodPlanks | 0.35 | 0.8 |
+| Plastic, Neon, ForceField | 0.7 | 0.5 |
+| SmoothPlastic | 0.7 | 0.33 |
+| Fabric | 0.7 | 0.58 |
+| Grass, LeafyGrass / Ground | 0.9 | 0.67 / 0.75 |
+| Mud, Snow | 0.9 | 0.5 |
+| Ice / Glacier | 0.919 | 0.03 / 0.08 |
+| Water | 1 | 0.1 |
+| Rubber | 1.3 | 2 (Elasticity 0.6) |
+| Sand / Salt | 1.6 / 2.16 | 0.83 |
+| Brick | 1.92 | 1.33 |
+| Asphalt | 2.36 | 1.33 |
+| Glass / Concrete / Pebble | 2.4 | 0.42 / 1.17 / 0.67 |
+| Marble | 2.56 | 0.33 |
+| Granite, Slate | 2.69 | 0.67 |
+| Cobblestone, Rock, Sandstone, Limestone, Pavement | 2.69 | 0.83 |
+| Basalt / CrackedLava | 2.69 | 1.17 / 1.08 |
+| Foil | 2.7 | 0.67 |
+| Metal / DiamondPlate / CorrodedMetal | 7.85 | 0.67 / 0.58 / 1.17 |
 
 Terrain grips with `Workspace.TerrainFriction`, whatever its material. Characters walk the same on every
 material: these are for loose parts.
@@ -1008,13 +1069,23 @@ material: these are for loose parts.
 
 A **MaterialVariant** is a look for one material: `BaseMaterial`, `ColorMap`, `NormalMap`, `RoughnessMap`, `MetalnessMap` (pictures in the project's assets) and `StudsPerTile` (how many studs one repeat covers, 10). Put it in **MaterialService**. A part uses it when its `MaterialVariant` is the variant's name and its `Material` is the variant's `BaseMaterial`; the part's `Color` tints the pictures. To give every part and terrain cell of a material the look, set `MaterialService.<Material>Name` (for example `MaterialService.GrassName = "MyGrass"`). A SurfaceAppearance on a part wins over a variant. New places from the Baseplate template draw the plate's grid with a variant called Baseplate.
 
+Colour, roughness, metalness and AO pictures (of a MaterialVariant, a SurfaceAppearance or a model) are kept compressed in video memory, an eighth of the size. The first time a picture is loaded it is compressed and kept in the user folder's `texture cache`, so the next load is quicker. Normal maps and terrain pictures are kept as they are.
+
 ### Models
 
 `MeshPart.MeshId` is a model file, or one mesh in it (`assets/rocks.gltf#2`).
 MagicaVoxel's `.vox` files work too: one voxel is one stud, faces of one colour are joined into large ones, and
 the palette's colours are on the mesh, multiplied by the part's `Color` (leave it white). Hidden models and layers are left out.
-`MeshPart.CollisionFidelity` is what it collides as: 0 its box, 1 a convex hull around it,
-2 its exact shape (anchored parts only).
+`MeshPart.CollisionFidelity` is what it collides as (`Enum.CollisionFidelity`):
+
+| | Anchored | Moving |
+|---|---|---|
+| `Default` (new MeshParts) | Its exact shape, hollows too | Up to 8 convex pieces, enough for a chair or an arch |
+| `PreciseConvexDecomposition` | Its exact shape | Up to 24 convex pieces |
+| `Hull` | One convex hull around it: no hollows | The same |
+| `Box` (MeshParts from before 0.9) | Its box: the fastest | The same |
+
+Set `Box` or `Hull`, or `CanCollide` off, on small things there are many of (grass, pebbles).
 
 Colours painted on the vertices of a .glb or .gltf (`COLOR_0`) show, multiplied by the part's `Color` and
 texture: leave `Color` white to see them as they were painted. Pictures packed inside a .glb are not read yet:
@@ -1022,7 +1093,7 @@ export them next to it (.gltf), or set the part's `Texture`.
 
 ### Constraints
 
-Constraints join two parts by an Attachment in each (welds and NoCollision name the parts themselves). A hinge turns around, and a slider moves along, the attachments' X axis. Joined parts do not collide with each other, except with rods, ropes and springs.
+Constraints join two parts by an Attachment in each (welds and NoCollision name the parts themselves). A hinge turns around, and a slider moves along, the attachments' X axis. Joined parts do not collide with each other, except with rods, ropes, springs and planes.
 
 | Class | Properties |
 |---|---|
@@ -1031,13 +1102,18 @@ Constraints join two parts by an Attachment in each (welds and NoCollision name 
 | `BallSocketConstraint` | free to turn any way; `LimitsEnabled` keeps Attachment1's X axis within `UpperAngle` (degrees) of Attachment0's, `TwistLimitsEnabled` its twist between `TwistLowerAngle` and `TwistUpperAngle` |
 | `RodConstraint` / `RopeConstraint` | `Length`: exactly / at most this far apart (0: as far as they start) |
 | `RopeConstraint` | `WinchEnabled`, `WinchTarget`, `WinchSpeed`: `Length` goes to `WinchTarget` at `WinchSpeed` studs/s (a winch, a grappling hook) |
-| `SpringConstraint` | `FreeLength`, `Stiffness`, `Damping`, `Coils`, `Radius` |
+| `SpringConstraint` | `FreeLength`, `Stiffness`, `Damping`, `Coils`, `Radius`; with `LimitsEnabled` it stops hard at `MinLength` and `MaxLength` |
+| `UniversalConstraint` | tilts any way but does not twist: parts turn together, as on a drive shaft; `LimitsEnabled` keeps the tilt within `MaxAngle` (degrees) |
+| `CylindricalConstraint` | slides along the X axis like a PrismaticConstraint (the same properties) and turns around it: `AngularActuatorType`, `AngularVelocity`, `MotorMaxTorque`, `TargetAngle`, `AngularSpeed`, `ServoMaxTorque`, `AngularLimitsEnabled`, `LowerAngle`, `UpperAngle` |
+| `PlaneConstraint` | keeps Attachment1 on a flat plane through Attachment0, whose X axis points out of it |
+| `TorsionSpringConstraint` | turns the parts until the attachments' Y axes point the same way: `Stiffness`, `Damping`, `MaxTorque`; `LimitsEnabled` with `MaxAngle`. It does not hold them together: add a HingeConstraint |
 | `WheelConstraint` | RIFT: a car's wheel, see below |
 | `WeldConstraint` | `Part0`, `Part1` |
 | `NoCollisionConstraint` | `Part0`, `Part1`: these two pass through each other |
 
 All have `Enabled`, and all but the last two `Attachment0`, `Attachment1`. While the game runs they say
 where they are (read-only): `HingeConstraint.CurrentAngle` (degrees), `PrismaticConstraint.CurrentPosition`,
+both on a `CylindricalConstraint`, `TorsionSpringConstraint.CurrentAngle`,
 `SpringConstraint.CurrentLength`, and `CurrentDistance` on ropes and rods.
 
 Ropes, rods and springs are drawn when `Visible` is on (off by default, as in Roblox): `Thickness` studs thick,
@@ -1251,6 +1327,24 @@ end)
 
 A **Tool** with `Viewmodel` on is drawn that way for the player who holds it, while in first person; others see it in the character's hand as always. Particles, beams and lights inside a Viewmodel belong to the world: they are where its parts are, seen with `FieldOfView`. Depth of field, ambient occlusion and reflections leave Viewmodels alone.
 
+### Camera paths: cutscenes and trailers
+
+A **CameraPath** is a way for the camera to go: put **CameraKey**s in it, each a place, a direction (it looks along its -Z, like a Camera) and a `FieldOfView` at its `Time` in seconds. The camera goes through every key at its time, on a smooth curve that starts and ends at rest and does not jerk at a key; the direction and the field of view turn the same way.
+
+In the editor, select the path (Insert > Effects > CameraPath), fly to a spot and press **Add Key**: a key where the view is, two seconds after the last one. Change the times in the Properties panel. **Move Key to View** puts a selected key where the view is now, and **Preview** flies the view along the path. The path is drawn in the view while it or one of its keys is selected.
+
+From a LocalScript:
+
+```lua
+local intro = workspace.Intro
+intro:Play()              -- the camera follows it, then goes back to what it was (CameraType and FieldOfView)
+task.wait(intro.Duration) -- the last key's Time
+intro:Stop()              -- (stops it early; setting CameraType does too)
+local cf, fov = intro:GetCFrameAt(2.5)
+```
+
+With `Looped` on, it starts again after the last key until `Stop()`. While it plays the camera is `Scriptable`. To film one: `RiftPlayer "My Game" --camera-path Intro --record intro.mp4` plays the path from the start and stops at its end.
+
 ### Other cameras, and a minimap
 
 A Camera made with `Instance.new("Camera")` is a camera of its own: it never moves the player's view. Put it in a ViewportFrame and set the frame's `CurrentCamera` to it, and the frame shows what is inside it from there. Its `CFrame`, `FieldOfView`, `:WorldToViewportPoint(v)` and `:WorldToScreenPoint(v)` work as on the player's camera (for its points, the screen is the game window).
@@ -1307,12 +1401,13 @@ under the health bar) and the backpack (bottom middle).
 |---|---|
 | `ScreenGui` | `Enabled`, `DisplayOrder`, `ResetOnSpawn`, `IgnoreGuiInset`, `ScreenInsets`, `SafeAreaCompatibility` |
 | `Frame` | Rectangle |
-| `TextLabel`, `TextButton` | + `Text`, `TextColor3`, `TextSize`, `TextScaled`, `Font`, `FontFace`, `TextTransparency`, `TextStrokeColor3`, `TextStrokeTransparency`, `TextXAlignment`, `TextYAlignment`, `TextWrapped` |
+| `TextLabel`, `TextButton` | + `Text`, `RichText`, `ContentText`, `TextColor3`, `TextSize`, `TextScaled`, `LineHeight`, `TextTruncate`, `MaxVisibleGraphemes`, `Font`, `FontFace`, `TextTransparency`, `TextStrokeColor3`, `TextStrokeTransparency`, `TextXAlignment`, `TextYAlignment`, `TextWrapped` |
 | `ImageLabel`, `ImageButton` | + `Image`, `ImageColor3`, `ImageTransparency`, `ScaleType` (Stretch, Fit, Crop), `ImageRectOffset` and `ImageRectSize` (Vector2, in the picture's pixels: show only that piece of it, for a sprite sheet; a size of 0 shows all) |
 | `UIGradient` | Inside an element: shades its background, text and image. `Color` (ColorSequence), `Transparency` (NumberSequence), `Rotation` (0 left to right, 90 top to bottom), `Offset`, `Enabled` |
 | `BillboardGui` | GUI floating over a part, always facing the camera. `Adornee`, `Size` (Scale in studs, Offset in pixels), `StudsOffset`, `StudsOffsetWorldSpace`, `AlwaysOnTop`, `MaxDistance`, `Enabled` |
 | `ViewportFrame` | GUI that shows the parts inside it through its own Camera, in front of the game. `CurrentCamera` (or the first Camera inside), `Ambient`, `LightColor`, `LightDirection`, `ImageColor3`, `ImageTransparency`. Nothing in it has physics. See the FPS Range example for a first-person weapon built on it. |
 | `Portal` | Put it in a part: one face of the part looks out of its `Target` portal, and whatever goes in comes out there, facing and moving the way it went in. `Target`, `Face` (Enum.NormalId), `Enabled`, `RecursionDepth` (how many portals deep the view goes, 1-8) |
+| `LightingZone` | Put it in a part: the sun, sky, fog and effects of those inside the part's box, also seen through a portal (see [Classes and properties](#classes-and-properties)). Lighting's properties for the place, and `Enabled` |
 | `Decal` | An image on a face of the part it is in. `Texture`, `Face` (Enum.NormalId), `Color3`, `Transparency`, `ZIndex` (several on one face: the higher one is on top) |
 | `Texture` | A Decal that repeats over the face. Also `StudsPerTileU` and `StudsPerTileV` (how big one image is, 2 by 2 studs), `OffsetStudsU` and `OffsetStudsV` (moves them right and down from the face's top left corner; change them over time for a moving belt) |
 | `SurfaceGui` | GUI on a face of a part. `Adornee`, `Face` (Enum.NormalId), `SizingMode` (FixedSize, PixelsPerStud), `CanvasSize`, `PixelsPerStud`, `AlwaysOnTop`, `Enabled` |
@@ -1323,9 +1418,12 @@ Every element has `Position` and `Size` (UDim2), `AnchorPoint` (Vector2),
 `BorderColor3`.
 
 - **Font** (`Enum.Font`) takes Roblox's names so scripts carry over: `Gotham`, `GothamMedium`, `GothamBold`, `GothamBlack` (the heaviest), `SourceSans`, `SourceSansSemibold`, `SourceSansBold`, `Arial`, `ArialBold` and `Code` (monospaced).
-- **FontFace** takes a `Font`: `Font.new("assets/fonts/Title.ttf")` draws the text with a .ttf or .otf file of your game's, with accents and every other letter the file has. `Font.new` with a built-in family, `Font.fromEnum` and `Font.fromName` choose one of the fonts above by `Enum.FontWeight`. In the editor, the same file is the element's **FontFile**. `TextService:GetTextSize` still measures as if it were Gotham.
+- **FontFace** takes a `Font`: `Font.new("assets/fonts/Title.ttf")` draws the text with a .ttf or .otf file of your game's, with accents and every other letter the file has. `Font.new` with a built-in family, `Font.fromEnum` and `Font.fromName` choose one of the fonts above by `Enum.FontWeight`. In the editor, the same file is the element's **FontFile**. `TextService:GetTextBoundsAsync` measures text in it.
+- **RichText** on: tags in `Text` change how parts of it look, as in Roblox. `<b>`, `<i>`, `<u>`, `<s>`, `<font color="#FF7800" size="30" weight="bold" face="Code" transparency="0.5">`, `<stroke color="#000000" thickness="2">`, `<mark color="#009966">`, `<uc>`, `<sc>`, `<br/>` and `<!-- comments -->`; write `&lt;`, `&gt;` and `&amp;` for the characters themselves. Text with a mistake in its tags is shown as you wrote it. **ContentText** is the text without the tags.
+- **MaxVisibleGraphemes** shows only the first so many letters, each where it will stay, to type text out: count it up from 0 (-1 shows all). **TextTruncate** ends text that does not fit in `...` (`AtEnd` after a whole word, `SplitWord` anywhere). **LineHeight** (1 to 3) sets lines further apart.
+- A `UIPadding` in a text element keeps its text off the edges, as it does the elements inside.
 - A **Frame** (or any element) made now lets its children hang over its edges unless `ClipsDescendants` is on, as in Roblox; a ScrollingFrame always starts with it on. Elements saved by 0.8.2 and before keep clipping.
-- **TextScaled** makes the text as large as fits the element (up to 100); **TextStrokeTransparency** 0 draws a solid outline in `TextStrokeColor3`.
+- **TextScaled** makes the text as large as fits the element (up to 100), or as a `UITextSizeConstraint` inside it allows (`MinTextSize`, `MaxTextSize`); **TextStrokeTransparency** 0 draws a solid outline in `TextStrokeColor3`.
 - **BillboardGui** and **SurfaceGui** put GUI in the world. Put one inside a part (or set its `Adornee` to a part, e.g. from PlayerGui) and give it elements like a ScreenGui. A BillboardGui hides behind walls unless `AlwaysOnTop`; a SurfaceGui is drawn on the face like paint, and its buttons can be clicked in the game.
 
 ```lua
@@ -1382,6 +1480,37 @@ end)
 
 Clicks on GUI elements are reported to `InputBegan` with `processedByGui = true`.
 
+### Menus with a controller
+
+One element at a time is selected, with a blue ring around it: the left stick or the D-pad goes to the nearest one
+that way, A presses it (`Activated`, as a click does; a TextBox starts typing), the right stick scrolls, and lists
+scroll along. Until nothing is selected, the character does not walk or jump. In a built game the player presses
+Select to start and B to leave, and a game's own menu (`MainMenu.CustomMenu`) starts on its first button. Your scripts can
+start it too:
+
+```lua
+-- LocalScript in a ScreenGui with a shop in it
+local GuiService = game:GetService("GuiService")
+local shop = script.Parent.Shop
+
+local function open()
+    shop.Visible = true
+    if game:GetService("UserInputService").GamepadEnabled then
+        GuiService.SelectedObject = shop.BuyButton
+    end
+end
+
+shop.CloseButton.Activated:Connect(function()
+    shop.Visible = false -- what is hidden is no longer selected
+end)
+```
+
+- `Selectable`: a gamepad can go to it (on for buttons and text boxes). `SelectionOrder`: the lowest is where Select starts, then the topmost.
+- `NextSelectionUp`, `NextSelectionDown`, `NextSelectionLeft`, `NextSelectionRight`: go there instead of to the nearest.
+- `SelectionImageObject`: a GuiObject drawn over the selected element in place of the ring; its Scale is of that element. Keep it with `Visible` off.
+- `SelectionGained` and `SelectionLost` fire on the elements, and `GuiService:GetPropertyChangedSignal("SelectedObject")` for any.
+- `GuiService:Select(parent)` selects the first in `parent`. `GuiService.GuiNavigationEnabled = false` turns all of this off, `AutoSelectGuiEnabled = false` only the Select button.
+
 ## Sound
 
 **Sound**: `SoundId` (an audio file: .wav, .mp3, .ogg, .flac), `Volume`,
@@ -1392,6 +1521,30 @@ starts), `RollOffMaxDistance`; read-only `IsPlaying`, `TimePosition`,
 
 A Sound inside a part is positional: it gets quieter with distance and comes from
 the part's direction. Anywhere else (SoundService, a GUI) it plays flat.
+
+### More languages
+
+A **LocalizationTable** (GUIDE.md, More languages) translates GUI text and prompts by itself. Scripts can ask for texts too:
+
+```lua
+local LocalizationService = game:GetService("LocalizationService")
+local translator = LocalizationService:GetTranslatorForPlayerAsync(game.Players.LocalPlayer)
+label.Text = translator:FormatByKey("coins", { n = 12500 })  -- "You have {n:num} coins" -> "You have 12,500 coins"
+print(translator:Translate(label, "Play"))                    -- by its Source text; the same text when no table has it
+```
+
+| | |
+|---|---|
+| `LocalizationService.RobloxLocaleId` | The player's language, such as `cs-cz`. `SystemLocaleId`: the one Windows is in |
+| `:GetTranslatorForPlayerAsync(player)`, `:GetTranslatorForLocaleAsync(locale)` | A `Translator` for all tables |
+| `:SetLocale(locale)`, `:GetLocales()` | RIFT's own, for a language menu in your game (LocalScripts). A built game remembers the choice |
+| `Translator:FormatByKey(key, args)` | The text with that Key, filled in from `args`: `{name}` or `{1}`; `{n:int}`, `{n:fixed}` (2 decimals), `{n:num}` (1,234.50), `{n:hex}` and `{x:translate}` say how. An error if there is no such key |
+| `Translator:Translate(context, text)` | `context` can be a string from the Context column, for a text that means two things |
+| `Player.LocaleId` | Works on the server too. Somebody online: the language they joined with |
+| `GuiObject.AutoLocalize` | Off: this text and what is inside it stays as it is. Also on ScreenGui, BillboardGui, SurfaceGui and ProximityPrompt |
+| `LocalizationTable:SetEntryValue(key, source, context, locale, value)`, `:SetEntries(list)`, `:GetEntries()`, `:RemoveEntry(key, source, context)`, `:RemoveEntryValue(key, source, context, locale)`, `:GetTranslator(locale)` | Texts that scripts add win over the file's. Set on the server, every player has them |
+
+`label.Text` stays what you wrote; only what is drawn is translated.
 
 ## Services
 
@@ -1491,6 +1644,8 @@ data apart. Everything is saved on this computer, in one JSON file per data stor
 
 - a built game: `%APPDATA%\<game>\DataStores\` (saves from before 0.8, in `%APPDATA%\RIFT Games\<game>\datastores\`, are copied there once);
 - Play in the editor: `%APPDATA%\RIFT\datastores\<game>\`, and only with **Enable Studio Access to API Services** on in Project Settings > Security. Off (the default), every call fails with Roblox's `502` "Studio access to APIs is not allowed" error, so playtests never change saved data.
+
+A call that could not save or read gives an error, so use `pcall` as in Roblox. A failed save changes nothing. A file that is damaged is set aside as `<name>.unread1.json` and the store starts empty; keys and text values must be valid UTF-8.
 
 Nothing is sent anywhere: a game that wants its saves online calls its own server with `HttpService` instead.
 
@@ -1599,15 +1754,20 @@ RIFT adds the Luau helpers people use most: `math.clamp`, `math.sign`,
 `math.noise`, `bit32`.
 
 All the scripts of a frame share 30 milliseconds; past that they wait for the next frame. The project can
-change that, and two online limits, in File > Project Settings > **Engine limits** (saved in `project.json`
+change that, and three online limits, in File > Project Settings > **Engine limits** (saved in `project.json`
 under `"engine"`): `scriptBudgetMs` (5 to 100), `networkTickRate` (how often an online game sends what moved,
 10 to 60 a second; 30) and `maxTravelSpeed` (studs a second a joined player's character may move before it is
-refused as cheating, 100 to 20000; 400: raise it for very fast characters).
+refused as cheating, 100 to 20000; 400: raise it for very fast characters). `checkMovement` (off unless set) has the host
+check every move a joined player's machine reports: one that goes through something solid and anchored, or rises higher than a
+jump above where the character last stood, is refused, and the character is put back on that player's screen too. Moves a
+server Script makes (`PivotTo`, a velocity) are let through for 3 seconds. Moves the player's own LocalScripts make beyond
+walking and jumping (a double jump, a jetpack, a dash through a wall) are refused, so make those in a server Script. A
+player whose machine says it is climbing, swimming or sitting is believed there.
 
 ### Luau syntax
 
 ```lua
-type Point = { x: number, y: number }             -- types are read and skipped: nothing checks them
+type Point = { x: number, y: number }             -- types are not checked while the game runs (see below)
 local function add(a: number, b: number): number return a + b end
 local n = 1
 n += 2                                            -- also -= *= /= //= %= ^= ..=
@@ -1631,17 +1791,17 @@ local anything = n :: any
 
 - Online, everyone needs the game's files. Places are not downloaded on joining, and there are no servers to find: you join an address.
 
-- **Luau's syntax, Lua 5.4's VM.** Types are not checked, and `getfenv` / `setfenv` do not exist.
+- **Luau's syntax, Lua 5.4's VM.** Types are not checked while the game runs, and `getfenv` / `setfenv` do not exist. The script editor warns as you type when a plain value (`5`, `"text"`, `true`) is of the wrong type: for a local declared `local speed: number`, an argument to a function with typed parameters, or a property of a part it is sure of (`part.Anchored = "yes"`). It stays quiet about anything it cannot be sure of, so this is not Roblox's strict mode.
 - **Playing alone, both sides run in one program**, so remotes are never lost and arrive one frame later. Online (one machine hosts, others join by address), they go over the network as in Roblox.
 - `Instance.new("Script")` is not supported (code lives in files): clone a Script instead.
 - Reading or writing a member that does not exist is an error.
-- Only the classes listed above exist (no constraints, ...). MeshParts collide as their bounding box.
+- Only the classes listed above exist; [how much of Roblox's API RIFT has](COMPATIBILITY.md) lists what is missing. A MeshPart collides as its `CollisionFidelity` says, and its exact shape only works while it is anchored.
 - DataStores save to local files and never throttle; `HttpService` has no network functions.
 - `game:Message` and the global service shortcuts are RIFT additions.
 - **Movers.** `LinearVelocity`, `AngularVelocity`, `VectorForce`, `Torque`, `LineForce`, `AlignPosition` and `AlignOrientation` work on `Attachment0` when it is set, otherwise on the part they are in. Their forces are in RIFT's units (a part weighs 100 times what it does in Roblox). `VectorForce`, `LinearVelocity` and `AngularVelocity` keep `RelativeTo = World` by default, as RIFT always had them (Roblox's VectorForce starts at Attachment0); `AngularVelocity` is in degrees a second. `AlignPosition` / `AlignOrientation` in TwoAttachment mode without an Attachment1 go to `Position` / `CFrame`.
 - **The older Body movers** (`BodyVelocity`, `BodyPosition`, `BodyGyro`, `BodyForce`, `BodyAngularVelocity`) take Roblox's numbers: RIFT scales their `MaxForce`, `MaxTorque`, `P`, `D` and `Force` by 100, so a script written for Roblox behaves the same.
 - `Weld` puts Part1 at `Part0.CFrame * C0 * C1:Inverse()` when it is made and whenever C0 or C1 change, then holds it; two parts in the same unanchored model (one inside the other) already move as one, and a Weld between them does not move them.
-- `ForceField` stops `TakeDamage` and explosions, but is not drawn yet. `UnreliableRemoteEvent` delivers every message, in order. An `Actor`'s scripts run one after another. `Mouse.KeyDown` / `KeyUp` only report keys that type a character. `TextBox.ReturnPressedFromOnScreenKeyboard` never fires (there is no on-screen keyboard). `Players:GetHumanoidDescriptionFromUserId` only knows the players in the game. `SoundService:SetListener` and `PlayLocalSound` work in LocalScripts. `TextChatService.OnIncomingMessage` must not wait: it runs before the message is shown.
+- `ForceField` stops `TakeDamage` and explosions, and shows as a shimmering bubble while `Visible` is on. `UnreliableRemoteEvent` delivers every message, in order. An `Actor`'s scripts run one after another. `Mouse.KeyDown` / `KeyUp` only report keys that type a character. `TextBox.ReturnPressedFromOnScreenKeyboard` never fires (there is no on-screen keyboard). `Players:GetHumanoidDescriptionFromUserId` only knows the players in the game. `SoundService:SetListener` and `PlayLocalSound` work in LocalScripts. `TextChatService.OnIncomingMessage` must not wait: it runs before the message is shown.
 
 ## Examples
 
@@ -1742,9 +1902,30 @@ box.FocusLost:Connect(function(enterPressed) print(box.Text, enterPressed) end)
 
 `TextBox`: `Text`, `PlaceholderText`, `PlaceholderColor3`, `ClearTextOnFocus`, `Focused`, `FocusLost`, `CaptureFocus()`, `ReleaseFocus()`, `IsFocused()`.
 
-`ScrollingFrame`: `CanvasSize`, `CanvasPosition`, `ScrollBarThickness`.
+`ScrollingFrame`: `CanvasSize`, `CanvasPosition`, `ScrollBarThickness`, `AutomaticCanvasSize` (as big as what is in it), `AbsoluteCanvasSize`.
 
-`UIListLayout`: `FillDirection`, `HorizontalAlignment` (`Enum.HorizontalAlignment`), `VerticalAlignment` (`Enum.VerticalAlignment`), `SortOrder`, `Padding` (a `UDim`, as in Roblox, or a `UDim2`). GUI objects have `LayoutOrder`.
+`UIListLayout`: `FillDirection`, `HorizontalAlignment` (`Enum.HorizontalAlignment`), `VerticalAlignment` (`Enum.VerticalAlignment`), `SortOrder`, `Padding` (a `UDim`, as in Roblox, or a `UDim2`), `Wraps` (what does not fit goes on in another row), `HorizontalFlex` and `VerticalFlex` (`Enum.UIFlexAlignment`: `Fill` makes the elements fill the free room, `SpaceBetween`, `SpaceAround` and `SpaceEvenly` spread them out), `ItemLineAlignment`, `AbsoluteContentSize`. GUI objects have `LayoutOrder`. A `UIFlexItem` in one element lets just that one grow or shrink (`FlexMode`, `GrowRatio`, `ShrinkRatio`).
+
+`UIGridLayout`: `CellSize`, `CellPadding`, `FillDirection`, `FillDirectionMaxCells`, `StartCorner`, `HorizontalAlignment`, `VerticalAlignment`, `SortOrder`, `AbsoluteCellCount`, `AbsoluteCellSize`, `AbsoluteContentSize`.
+
+**AutomaticSize** (`Enum.AutomaticSize`: `X`, `Y`, `XY`) makes any element as big as its text and what is inside it; its `Size` is then the smallest it gets, and a `UISizeConstraint` the biggest. `TextService:GetTextSize(text, size, font, frameSize)` gives how big a text would be, wrapped at `frameSize.X`, and `TextService:GetTextBoundsAsync(params)` the same for a `Font`, with `RichText`.
+
+`CanvasGroup` is a Frame that is one picture with all that is in it: `GroupTransparency` fades it and `GroupColor3` tints it as a whole, and a `UICorner` in it rounds off what is inside too.
+
+```lua
+-- A message as tall as its words, on a card that fades out as one
+local card = Instance.new("CanvasGroup")
+card.Size = UDim2.fromOffset(300, 0)
+card.AutomaticSize = Enum.AutomaticSize.Y
+local label = Instance.new("TextLabel")
+label.Size = UDim2.fromScale(1, 0)
+label.AutomaticSize = Enum.AutomaticSize.Y
+label.TextWrapped = true
+label.RichText = true
+label.Text = "You found the <b>old lighthouse</b>. Somebody left the lamp burning."
+label.Parent = card
+game:GetService("TweenService"):Create(card, TweenInfo.new(1), { GroupTransparency = 1 }):Play()
+```
 
 
 ## RIFT Launcher accounts
@@ -1937,4 +2118,13 @@ they were. Preferences > Playing > Hot reload scripts turns it off: scripts save
 
 ## Debugging
 
-In the script editor press F9 on a line, or right-click it, to set a breakpoint. When the game reaches that line in the editor's Play, it stops and shows the code, the call stack and the local variables. Built games have no debugger.
+In the script editor press F9 on a line, or right-click it, to set a breakpoint. When the game reaches that line in the editor's Play, it stops and shows the code, the call stack and the local variables.
+
+The same breakpoints stop a game that runs on its own, on the same computer:
+
+- **Run in Player** always lets the debugger in. With breakpoints set, the editor attaches by itself, and the game waits for it (10 seconds at most) before its scripts start.
+- **Test > Attach Debugger** attaches to the game that started last and is waiting for one; pressed again, it lets go. Closing the game lets go too.
+- A build made with **Testers can attach the debugger** (in Build Game) waits for one whenever it runs; its scripts keep their line numbers and local names, though still not their text. Leave it off for the build you release. Builds without it cannot be debugged.
+- `RiftPlayer <folder> --debug` does the same for a project folder, and `--debug-wait` also waits for the debugger before the scripts start.
+
+Stop in the debugger's screen closes the game. The game listens on this computer only, and a debugger must show a code the game wrote to the user's own temp folder.

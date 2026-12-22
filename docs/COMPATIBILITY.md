@@ -2,7 +2,7 @@
 
 This compares RIFT with what Roblox scripts commonly use, listed by hand in `tools/roblox_api.txt`. A running game was asked for each name. It is not all of Roblox's API, and a name being here means it exists, not that it behaves identically.
 
-Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%).
+Of what is listed: 128 of 134 classes and services, and 1361 of 1457 names (93%).
 
 ## Services
 
@@ -28,14 +28,14 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 - **DataStoreService**: all 4
 - **TextChatService**: all 8
 - **PathfindingService**: all 2
-- **PhysicsService**: answers, but does nothing (see below)
+- **PhysicsService**: all 5
 - **MarketplaceService**: answers, but does nothing (see below)
 - **BadgeService**: all 3
 - **TeleportService**: answers, but does nothing (see below)
-- **GuiService**: answers, but does nothing (see below)
+- **GuiService**: all 7
 - **MessagingService**: answers, but does nothing (see below)
 - **MemoryStoreService**: answers, but does nothing (see below)
-- **LocalizationService**: answers, but does nothing (see below)
+- **LocalizationService**: all 3
 - **AssetService**: answers, but does nothing (see below)
 - **Stats**: answers, but does nothing (see below)
 - **GroupService**: answers, but does nothing (see below)
@@ -83,12 +83,12 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 - **TextBox**: all 14
 - **ImageLabel**: all 9
 - **ImageButton**: all 6
-- **ScrollingFrame**: 8 of 9. Not yet: AbsoluteCanvasSize
+- **ScrollingFrame**: all 9
 - **BillboardGui**: 7 of 10. Not yet: ExtentsOffset, LightInfluence, PlayerToHideFrom
 - **SurfaceGui**: 7 of 9. Not yet: LightInfluence, Brightness
 - **ViewportFrame**: all 6
-- **UIListLayout**: 5 of 10. Not yet: Wraps, AbsoluteContentSize, HorizontalFlex, VerticalFlex, ItemLineAlignment
-- **UIGridLayout**: 3 of 11. Not yet: FillDirection, FillDirectionMaxCells, HorizontalAlignment, VerticalAlignment, StartCorner, AbsoluteCellCount, AbsoluteCellSize, AbsoluteContentSize
+- **UIListLayout**: all 10
+- **UIGridLayout**: all 11
 - **UICorner**: all 1
 - **UIStroke**: 4 of 6. Not yet: ApplyStrokeMode, LineJoinMode
 - **UIPadding**: all 4
@@ -96,16 +96,16 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 - **UIAspectRatioConstraint**: 1 of 3. Not yet: AspectType, DominantAxis
 - **UIGradient**: all 5
 - **UISizeConstraint**: all 2
-- **UITextSizeConstraint**: not yet
-- **UIFlexItem**: not yet
+- **UITextSizeConstraint**: all 2
+- **UIFlexItem**: all 4
 - **UIPageLayout**: 10 of 15. Not yet: EasingDirection, EasingStyle, PageEnter, PageLeave, Stopped
 - **UITableLayout**: not yet
-- **CanvasGroup**: not yet
+- **CanvasGroup**: all 2
 - **Motor6D**: all 10
 - **Weld**: all 6
 - **WeldConstraint**: all 4
 - **HingeConstraint**: 13 of 14. Not yet: Restitution
-- **SpringConstraint**: 11 of 14. Not yet: LimitsEnabled, MinLength, MaxLength
+- **SpringConstraint**: all 14
 - **RopeConstraint**: 9 of 10. Not yet: Restitution
 - **RodConstraint**: 6 of 9. Not yet: LimitAngle0, LimitAngle1, LimitsEnabled
 - **PrismaticConstraint**: all 12
@@ -130,7 +130,7 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 - **BoxHandleAdornment**: not yet
 - **SphereHandleAdornment**: not yet
 - **CylinderHandleAdornment**: not yet
-- **Sky**: not yet
+- **Sky**: 10 of 12. Not yet: SunTextureId, MoonTextureId
 - **Atmosphere**: 4 of 6. Not yet: Offset, Decay
 - **BloomEffect**: all 4
 - **BlurEffect**: all 2
@@ -199,28 +199,28 @@ Of what is listed: 123 of 134 classes and services, and 1314 of 1457 names (90%)
 
 ## Other classes
 
-- Has: NumberValue, IntValue, BoolValue, ObjectValue, Vector3Value, Color3Value, CFrameValue, BrickColorValue, RayValue, Script, LocalScript, Backpack, PlayerGui, StarterGear, Accessory, BodyColors, HumanoidDescription, WedgePart, CornerWedgePart, TrussPart, SurfaceAppearance, PathfindingModifier, ForceField, EchoSoundEffect, ReverbSoundEffect, DistortionSoundEffect, EqualizerSoundEffect, TremoloSoundEffect, SoundGroup, ClickDetector, UnreliableRemoteEvent, Actor, LineForce, RopeConstraint, IKControl, AnimationController
-- Not yet: Hat, Shirt, Pants, ShirtGraphic, CharacterMesh, SpecialMesh, BlockMesh, CylinderMesh, UnionOperation, NegateOperation, PathfindingLink, Dialog, DialogChoice, Flag, FlagStand, PointsService, ChatWindowConfiguration, BubbleChatConfiguration, AudioPlayer, CompressorSoundEffect, ChorusSoundEffect, FlangeSoundEffect, PitchShiftSoundEffect, WrapLayer, WrapTarget, PlaneConstraint, CylindricalConstraint, UniversalConstraint, TorsionSpringConstraint, Bone
+- Has: NumberValue, IntValue, BoolValue, ObjectValue, Vector3Value, Color3Value, CFrameValue, BrickColorValue, RayValue, Script, LocalScript, Backpack, PlayerGui, StarterGear, Accessory, BodyColors, HumanoidDescription, WedgePart, CornerWedgePart, TrussPart, SurfaceAppearance, PathfindingModifier, ForceField, EchoSoundEffect, ReverbSoundEffect, DistortionSoundEffect, EqualizerSoundEffect, TremoloSoundEffect, SoundGroup, ClickDetector, UnreliableRemoteEvent, Actor, LineForce, PlaneConstraint, CylindricalConstraint, UniversalConstraint, TorsionSpringConstraint, RopeConstraint, IKControl, AnimationController
+- Not yet: Hat, Shirt, Pants, ShirtGraphic, CharacterMesh, SpecialMesh, BlockMesh, CylinderMesh, UnionOperation, NegateOperation, PathfindingLink, Dialog, DialogChoice, Flag, FlagStand, PointsService, ChatWindowConfiguration, BubbleChatConfiguration, AudioPlayer, CompressorSoundEffect, ChorusSoundEffect, FlangeSoundEffect, PitchShiftSoundEffect, WrapLayer, WrapTarget, Bone
 
 ## Accepted, but does nothing yet
 
 So that a game carries on: these can be read and set, or called, without an error, and change nothing.
 
-- **Services that need Roblox's own servers**: AssetService, ContentProvider, GamepadService, GroupService, GuiService, HapticService, LocalizationService, MarketplaceService, MemoryStoreService, MessagingService, MouseService, PhysicsService, PolicyService, Stats, TeleportService, TextService, VRService
-- **BasePart**: BackSurface, BottomSurface, CollisionGroup, EnableFluidForces, FrontSurface, LeftSurface, LocalTransparencyModifier, Locked, Massless, PivotOffset, RightSurface, RootPriority, TopSurface
-- **GuiObject**: Active, AutomaticSize, NextSelectionDown, NextSelectionLeft, NextSelectionRight, NextSelectionUp, Selectable, SelectionImageObject, SelectionOrder
+- **Services that need Roblox's own servers**: AssetService, ContentProvider, GamepadService, GroupService, HapticService, MarketplaceService, MemoryStoreService, MessagingService, MouseService, PolicyService, Stats, TeleportService, TextService, VRService
+- **BasePart**: BackSurface, BottomSurface, FrontSurface, LeftSurface, LocalTransparencyModifier, Locked, Massless, PivotOffset, RightSurface, RootPriority, TopSurface
+- **GuiObject**: Active
 - **Highlight**: DepthMode
 - **Humanoid**: AutomaticScalingEnabled, DisplayDistanceType, EvaluateStateMachine, HipHeight, WalkToPart, WalkToPoint
 - **ImageButton**: HoverImage, PressedImage, SliceCenter, SliceScale, TileSize
 - **ImageLabel**: SliceCenter, SliceScale, TileSize
 - **Lighting**: ColorShift_Bottom, ColorShift_Top, EnvironmentDiffuseScale, EnvironmentSpecularScale
-- **MeshPart**: TextureID
+- **MeshPart**: SmoothingAngle, TextureID, UsePartColor
 - **Model**: LevelOfDetail, ModelStreamingMode, WorldPivot
 - **Motor6D**: Active, CurrentAngle, DesiredAngle, MaxVelocity
-- **Player**: AccountAge, AutoJumpEnabled, CameraMaxZoomDistance, CameraMinZoomDistance, CameraMode, DevEnableMouseLock, HealthDisplayDistance, LocaleId, MembershipType, NameDisplayDistance, RespawnLocation
-- **ProximityPrompt**: AutoLocalize, ClickablePrompt, Style
-- **ScreenGui**: ClipToDeviceSafeArea, ScreenInsets, ZIndexBehavior
-- **ScrollingFrame**: AutomaticCanvasSize, ElasticBehavior, ScrollBarImageColor3, ScrollingDirection, ScrollingEnabled
+- **Player**: AccountAge, AutoJumpEnabled, CameraMaxZoomDistance, CameraMinZoomDistance, CameraMode, DevEnableMouseLock, HealthDisplayDistance, MembershipType, NameDisplayDistance, RespawnLocation
+- **ProximityPrompt**: ClickablePrompt, Style
+- **ScreenGui**: ClipToDeviceSafeArea, ZIndexBehavior
+- **ScrollingFrame**: ElasticBehavior, ScrollBarImageColor3, ScrollingDirection, ScrollingEnabled
 - **Sound**: PlayOnRemove, RollOffMode
 - **SoundService**: DistanceFactor, DopplerScale, RespectFilteringEnabled
 - **SpawnLocation**: Duration
@@ -228,8 +228,7 @@ So that a game carries on: these can be read and set, or called, without an erro
 - **StarterGui**: ResetPlayerGuiOnSpawn, ScreenOrientation, ShowDevelopmentGui
 - **StarterPlayer**: AutoJumpEnabled, DevComputerCameraMode, DevComputerMovementMode, EnableMouseLockOption, LoadCharacterAppearance
 - **Terrain**: WaterReflectance
-- **TextBox**: CursorPosition, LineHeight, MaxVisibleGraphemes, MultiLine, RichText, SelectionStart, TextEditable, TextTruncate
-- **TextButton**: LineHeight, MaxVisibleGraphemes, Modal, RichText, Selected, TextTruncate
-- **TextLabel**: LineHeight, MaxVisibleGraphemes, RichText, TextTruncate
+- **TextBox**: CursorPosition, MultiLine, SelectionStart, TextEditable
+- **TextButton**: Modal, Selected
 - **Tool**: GripForward, GripRight, GripUp
 - **Workspace**: AllowThirdPartySales, DistributedGameTime, FilteringEnabled, StreamingEnabled

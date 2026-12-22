@@ -7,8 +7,9 @@ in [SCRIPTING.md](SCRIPTING.md).
 ## New here?
 
 Start RIFT and press **Learn > Start the Tutorial** (or **Help > Start the Tutorial**
-with a project open). It takes about five minutes and makes a small game in a project
-of its own.
+with a project open). It takes about ten minutes and makes a small game in a project
+of its own: a part you move, colour and turn into a goal with a script, then walk to and
+win, save, and see how to build into a program anyone can play.
 
 ## Installing and updating
 
@@ -150,6 +151,10 @@ unsaved changes, and closing or switching scenes asks before throwing them away.
 | **Assets** | The project's files. Drag them into the scene. |
 | **Script tabs** | One per open Lua file, next to the Viewport. |
 
+The menus are in the window's title bar: drag the free part between them and the project's
+name to move the window. Preferences > Appearance > **Menus in the title bar** (off) brings
+Windows' own bar back.
+
 Panels can be moved, docked and tabbed anywhere; View > Reset Layout restores the
 default. View also toggles the grid, shadows, wireframe, statistics and the GUI
 preview.
@@ -262,7 +267,17 @@ started.
 
 - A portal is a **Portal** object inside a part. Its **Face** is the side of the part that is the window, and its **Target** is where it leads. For a one-way door, leave the other's Target empty.
 - The door part must have **CanCollide** off, and any wall behind it needs an opening: things go through when their middle passes the face.
-- Portals can look into portals. **RecursionDepth** says how deep the view goes (3 at first); each level costs another view of the scene, and there are at most 12 views a frame.
+- Portals can look into portals. **RecursionDepth** says how deep the view goes (3 at first); each level costs another view of the scene, and there are at most 12 views a frame (24 while recording a video). The portals in sight come first, then those inside them.
+- What you see through a portal is lit, reflected and glowing as if you stood there, so nothing changes as you go through. Only **DepthOfField** and **Blur** are not shown through one.
+
+#### Places with their own light
+
+To give a place its own sun, sky and haze (another dimension behind a portal, a cave, a room where it is always night), put a part around it with **Transparency** 1, **CanCollide** off and **Anchored** on, select it, and insert a **LightingZone** (Insert > Sky and Lighting).
+
+- Whoever is inside the part's box sees the zone's light instead of Lighting's, and so does everybody who looks in through a portal. Of zones inside each other, the smallest around the camera counts.
+- It has Lighting's settings for the sun, the sky's colours, ambient light, fog and exposure, and takes a **Sky**, **Atmosphere**, **Clouds**, **Weather**, **BloomEffect**, **ColorCorrectionEffect** and the other effects as children. What it does not have, that place does not have.
+- **Technology**, **GlobalIllumination**, **AutoExposure** and the other switches stay on Lighting, for the whole game.
+- The light changes at the box's edge, at once: hide the edge behind a portal, a bend or a door.
 
 ### Inserting
 
@@ -295,6 +310,7 @@ Terrain Editor:
 
 - **Create**: pick the area, the height, how hilly and mountainous it is, water and caves, then **Generate**. A different **Seed** gives different land. **Clear Terrain** removes all of it.
 - **Edit**: brushes you drag over the land in the viewport. **Add** and **Subtract** build and carve, **Grow** and **Erode** raise and wear the surface gently, **Smooth** rounds it off, **Flatten** levels it to the height where you start the stroke (or a fixed height), **Paint** changes only the material. Hold **Ctrl** to reverse a brush (Add ↔ Subtract, Grow ↔ Erode) and **Shift** to smooth. **[** and **]** change the size, **Esc** goes back to selecting. Pick the material from the swatches under the brush settings.
+- Loose parts float in the water you make or sink in it, by their **Density** (below 1 floats): rafts, crates and boats need no script.
 - **Colours**: the water's colour and transparency, and the colour of every terrain material.
 
 Every stroke, Generate and Clear is one undo step (Ctrl+Z). Terrain is saved
@@ -328,6 +344,10 @@ place the categories become a list at the top and values go under their names.
 
 Every change is a normal edit of those objects: one Ctrl+Z undoes it, and
 while playing it lasts until you stop, as in Properties.
+
+**Collision Groups** (under More settings) says which parts pass through each other: add a
+group, put parts in it with their **CollisionGroup** property, and untick it against the
+groups it should not collide with. Teammates can then walk through their own door, say.
 
 **Presets** are whole worlds in one click: **Default**, **Moon**, **High
 gravity**, **Zero gravity**, **Windy**, **Storm** and **Arcade**. Choosing
@@ -421,15 +441,24 @@ with is refused, and the message says which one. To remove a package, delete it
 in the Explorer. A package you changed in a place is saved as its next version the
 same way.
 
+### Models that collide as they look
+
+A new MeshPart collides as its model does: you can walk through its doors and stand in
+its hollows. While it moves (**Anchored** off) it is made of a few convex pieces, so a chair
+still has legs to knock over. **CollisionFidelity** in Properties changes that:
+PreciseConvexDecomposition for more pieces, Hull or Box for things there are many of.
+MeshParts from before 0.9 stay boxes until you change it.
+
 ### GUI
 
 ScreenGuis in StarterGui are drawn over the viewport while editing (View > GUI
 While Editing). Click an element to select it and drag a selected element to move
 it. Sizes and positions are UDim2 values: a fraction of the parent (Scale) plus
 pixels (Offset), edited per axis in Properties. Text has a **Font**, an outline
-(**TextStrokeTransparency**) and can fill its element (**TextScaled**); any
-element can be turned (**Rotation**). Insert > GUI > UIGradient (with an element
-selected) shades it with a gradient.
+(**TextStrokeTransparency**) can fill its element (**TextScaled**), and with
+**RichText** parts of it can look different (`<b>bold</b>`); any element can be
+turned (**Rotation**). Insert > GUI > UIGradient (with an element selected)
+shades it with a gradient.
 
 A selected element has handles: drag a corner or an edge to resize it (the
 opposite side stays put). The bar over the viewport lines elements up (left,
@@ -438,12 +467,46 @@ and pixels at a click. **Preview** shows the GUI as it looks on a phone, a
 tablet, a laptop or a big screen, to check it fits everywhere. A
 **UISizeConstraint** keeps an element between a smallest and a largest size, and
 a **UIPageLayout** turns its children into pages that slide from one to the next.
+**AutomaticSize** makes an element as big as its text and what is inside it, a
+**UIListLayout** can wrap and share out free room (**HorizontalFlex**, or a
+**UIFlexItem** in one element), and a **CanvasGroup** fades, tints and rounds
+everything inside it as one picture.
+
+Menus work with a controller without a script: in the game (and while testing) Select
+goes to the first button, the left stick or the D-pad moves on, A presses and B
+leaves. **SelectionOrder** says where it starts and **NextSelectionDown** and the
+others where it goes from there, when the nearest one is not what you want.
 
 GUI in the world shows in the viewport too: a **BillboardGui** in a part floats
 over it (Size's Scale is in studs, so it shrinks with distance; Offset is in
 pixels), and a **SurfaceGui** is drawn on the face its `Face` property picks,
 like a sign. Its `CanvasSize` is the face in GUI pixels (or use `SizingMode`
 PixelsPerStud).
+
+### More languages
+
+Insert a **LocalizationTable** (Organisation; ReplicatedStorage is a good place for it) and press **Collect Texts** in
+its Properties. That writes `assets/strings/strings.csv` with a row for every text of the scene's GUI and prompts.
+Open it in a spreadsheet and give each language a column, named by its code: `cs`, `de`, `ja`, `pt-br`.
+
+| Key | Source | Context | Example | cs | de |
+|---|---|---|---|---|---|
+| | Play | | | Hrát | Spielen |
+| | Score: {1} | | | Skóre: {1} | Punkte: {1} |
+| win | {name} wins! | | | {name} vyhrává! | {name} gewinnt! |
+
+- A text that is in the **Source** column is shown in the player's language, with nothing to change in your scripts.
+  What is in `{ }` stands for anything: `Score: {1}` is also found for "Score: 250".
+- **Key** is for scripts that ask for a text by name (`FormatByKey`, see SCRIPTING.md).
+- A text or a language that is missing is shown as it was written. A player from Brazil gets `pt-br`, or else `pt`.
+- Collect Texts again whenever you have added more: it only adds what is not there. Texts that scripts make are yours
+  to add. Close the file in your spreadsheet first; Excel does not let others write to it.
+- **Test in** (in the same place) picks the language Play shows. Changes to the file show while the game runs.
+- Turn off **AutoLocalize** on text that must stay as it is, such as players' names.
+
+A built game starts in the language Windows is in. A game with more than one language has a choice in its settings,
+which is remembered. Japanese, Chinese, Korean and Thai use the fonts of the player's Windows. Arabic, Hebrew and Hindi
+are not drawn properly yet: RIFT writes every text from left to right, letter by letter.
 
 ## Scripts
 
@@ -527,7 +590,8 @@ stop it.
 internet, the host's router must forward the port (TCP) to the host's computer, and
 others use its public address. Windows asks the first time whether to let the
 program through its firewall: allow it. Only join people you trust, and only host
-for people you trust: a player's own computer says where its character is.
+for people you trust: a player's own computer says where its character is (**Check
+movement** in Project Settings > Engine limits has the host refuse moves through walls).
 
 ## Source control
 
@@ -580,7 +644,7 @@ a folder that has other files in it. Unsaved changes are saved first.
 
 In the game, **Esc** opens a menu (Resume, Restart, Fullscreen, Quit), F11 or
 Alt+Enter toggles fullscreen, Ctrl+F6 shows the profiler. Saves made with DataStoreService go to
-`%APPDATA%\RIFT Games\<game>\datastores`.
+`%APPDATA%\<game>\DataStores`.
 
 ![A built game](images/player.jpg)
 
@@ -591,10 +655,10 @@ Edit > Preferences (Ctrl+,), by category:
 | Category | Settings |
 |---|---|
 | General | Projects folder, reopening the last project, autosave interval, asking before deleting, Discord presence |
-| Appearance | Interface size, accent colour, tooltips, statistics, which panels are shown, resetting the layout |
+| Appearance | Interface size, accent colour, menus in the title bar, tooltips, statistics, which panels are shown, resetting the layout |
 | Viewport | Grid, GUI preview, shadows, wireframe, anti-aliasing, V-Sync, frame rate limit, slowing down in the background, camera speed, sensitivity, field of view, inverted mouse |
 | Editing | Snapping and its steps, local axes |
-| Scripts | Text size, tab width, whitespace, mini map, closing brackets, the external editor (for example VS Code), the live link for other programs on this computer ([how it works](ENGINE.md#the-live-link)) |
+| Scripts | Text size, tab width, whitespace, mini map, closing brackets, the external editor (for example VS Code), the live link for other programs on this computer |
 | Playing | Clearing the Output, saving before playing, hot reload of scripts, pausing on script errors |
 | Output | Game time on each line, how many lines to keep |
 | Source Control | Where git is, git for new projects, pushing after each commit |
@@ -619,12 +683,17 @@ RiftPlayer "C:\My Game" --run-for 30 --screenshot shot.png
 RiftPlayer "C:\My Game" --screenshot-at 2:door.png --screenshot-at 8.5:roof.png
 RiftPlayer "C:\My Game" --size 1280x720 --windowed --no-pause-on-blur
 RiftPlayer "C:\My Game" --run-for 10 --fixed-timestep 60
+RiftPlayer "C:\My Game" --run-for 20 --size 1920x1080 --record trailer.mp4
+RiftPlayer "C:\My Game" --size 1920x1080 --camera-path Intro --no-gui --record intro.mp4
 ```
 
 - `--screenshot-at <seconds>:<file>` takes a picture at that moment; give it as often as you like. The game quits after the last one unless `--run-for` is longer.
 - `--size <width>x<height>` (or `--width` and `--height`) sets the window's size, `--windowed` or `--fullscreen` how it opens. Nothing is saved to the player's settings.
 - `--no-pause-on-blur` keeps the game going when another window is in front.
-- `--fixed-timestep [rate]` moves the game on by exactly 1/rate of a second every frame (60 if left out), however long the frame took, so the same run gives the same times on any machine.
+- `--debug` lets the editor's Test > Attach Debugger stop the game's scripts at its breakpoints; `--debug-wait` also waits for it, 10 seconds at most, before the scripts start (see SCRIPTING.md, Debugging).
+- `--fixed-timestep [rate]` moves the game on by exactly 1/rate of a second every frame (60 if left out), however long the frame took, so the same run gives the same times on any machine. Scripts get up to a second of real time for each frame, so heavy ones finish theirs instead of going on in the next.
+- `--camera-path <name>` plays the CameraPath of that name in the Workspace from the start (see SCRIPTING.md, Camera paths), and quits at its end if there is no `--run-for`. With `--record`, that films a flight through the game made in the editor; `--no-gui` leaves the game's GUI out of the picture.
+- `--record <file.mp4>` makes a video of the run (10 seconds if there is no `--run-for`): 60 frames a second, or the rate after `--fixed-timestep`, each drawn at full size however long that takes, so it is smooth on a slow PC too. It has no sound. A name without `.mp4` is a folder, and gets a .png of every frame, for a video editor. The exit code is 1 if the recording failed.
 
 What scripts print goes to the console. From PowerShell, end the line with `| Out-Host` so that it waits for the end.
 A game's `print` and `warn` lines also go to its log file, in `%APPDATA%\RIFT Games\<name>\logs`.
