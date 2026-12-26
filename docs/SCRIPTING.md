@@ -341,7 +341,7 @@ for 1 and a PointLight for 6 of 14), also with `Shadows` off; what the light shi
 
 **Lighting**: `ClockTime` (0-24, moves the sun; `:GetSunDirection()` and `:GetMoonDirection()` say where it is), `Brightness`, `SunColor`,
 `GlobalShadows`, `SoftShadows` (three cascades out to 600 studs with soft edges), `Ambient`, `SkyColor`, `HorizonColor`, `ExposureCompensation`,
-`FogColor`, `FogStart`, `FogEnd`, `EnvironmentDiffuseScale` (light from the sky itself), `EnvironmentSpecularScale` (how much shiny things show the sky), and `Technology` (`Enum.Technology`: `ShadowMap`, the default for new places, gives soft sun shadows; `Future` adds highlights from point and spot lights; `Voxel`, `Compatibility` and `Legacy` draw hard shadows). Since 0.8.1 every place is lit one way, as Roblox lights it. The extras are off unless a game turns them on: `HDR`, `AmbientOcclusion` (with `AmbientOcclusionStrength`, `AmbientOcclusionRadius`), `ScreenSpaceReflections`, `GlobalIllumination`; and bloom only glows from Neon. `GlobalIllumination` (with `Technology` `Future` and `HDR`) lets light bounce once: a red wall in the sun lights the floor beside it red, Neon lights what is near it, and shiny things show what is on screen in finer detail. It knows only what is on screen: light from behind the camera or around a corner is not there, and it fades out 200 to 400 studs away. The player can turn them off on their machine too.
+`FogColor`, `FogStart`, `FogEnd`, `EnvironmentDiffuseScale` (light from the sky itself), `EnvironmentSpecularScale` (how much shiny things show the sky), and `Technology` (`Enum.Technology`: `ShadowMap`, the default for new places, gives soft sun shadows; `Future` adds highlights from point and spot lights; `Voxel`, `Compatibility` and `Legacy` draw hard shadows). Since 0.8.1 every place is lit one way, as Roblox lights it. The extras are off unless a game turns them on: `HDR`, `AmbientOcclusion` (with `AmbientOcclusionStrength`, `AmbientOcclusionRadius`), `ScreenSpaceReflections`, `GlobalIllumination`; and bloom only glows from Neon. `GlobalIllumination` (with `Technology` `Future` and `HDR`) lets light bounce once: a red wall in the sun lights the floor beside it red, Neon lights what is near it, and shiny things show what is on screen in finer detail. It knows only what is on screen: light from behind the camera or around a corner is not there, and it fades out 200 to 400 studs away. `PortalLighting` lets light through portals as through an open door: the sun, the sky and the lamps of the place behind one shine out of it. The player can turn them off on their machine too.
 
 **Sky** (in Lighting): `SkyboxBk`, `SkyboxDn`, `SkyboxFt`, `SkyboxLf`, `SkyboxRt`, `SkyboxUp` are six pictures that make the sky (any left empty: the drawn sky shows there); `CelestialBodiesShown` draws the sun and the moon; `SunAngularSize` (21) and `MoonAngularSize` (11) are how big they look in degrees; `StarCount` (3000) is how many stars there are at night. Below the horizon the sky is haze, never black.
 
@@ -532,7 +532,10 @@ the jump.
 Moving the character: set `character.HumanoidRootPart.CFrame` (teleports the
 whole character, turned the way the CFrame faces) or `AssemblyLinearVelocity`
 (a push or a launch pad). A push faster than walking carries the character
-through the air and fades; the player can still steer.
+through the air and fades; the player can still steer. A `LinearVelocity` or `BodyVelocity` in the
+character holds it to its speed while it is there (a dash, flying), and a `VectorForce` or `BodyForce`
+pushes it (a jetpack: `root.AssemblyMass` is the whole character's). `AlignPosition` and `BodyPosition`
+do not move a character yet.
 
 ```lua
 -- A launch pad: throws whoever steps on it towards another island.
@@ -575,7 +578,7 @@ tool.Unequipped:Connect(function() print("away") end)
 `TextureId` (the icon in the backpack bar), `GripPos`, `GripRotation`;
 events `Equipped`, `Unequipped`, `Activated`, `Deactivated`. An equipped tool is
 a child of the character; an unequipped one lives in the player's Backpack.
-`Humanoid:EquipTool(tool)` and `Humanoid:UnequipTools()` do the same from code.
+`Humanoid:EquipTool(tool)` and `Humanoid:UnequipTools()` do the same from code. An NPC holds a tool too: `EquipTool` on its Humanoid (or a Tool put in its Model) is in its right hand.
 A dropped tool lies in Workspace until a character touches it.
 
 **Built-in GUI**: `StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)`
@@ -724,8 +727,10 @@ million voxels from the middle, is an error and changes nothing. Fill a big worl
 
 Its water: `WaterColor`, `WaterTransparency`, `WaterFlow`, `WaterWaveSize` (how high the waves are, in
 studs, 0.12; 0 is still water) and `WaterWaveSpeed` (10; 0 stops them). From a `WaterWaveSize` of 0.25 up to
-20, realistic water is a sea: its surface goes up and down, with foam on high crests. That is only how it
-looks: swimming and floating still go by the level it would have without waves.
+20, realistic water is a sea: its surface goes up and down, with foam on high crests. That is the open sea's
+waves: they grow with the open water around them and need depth under them, so a pond, a lake or a river in the
+same world is calmer. That is only how it looks: swimming and floating still go by the level it would have
+without waves.
 
 Loose parts float in it when their `Density` is below 1 (Plastic, Wood and Ice do, Brick and Metal sink): half under water at
 0.5, a quarter at 0.25. A load presses them deeper, water slows them down, and `WaterFlow` takes them along.
@@ -974,6 +979,10 @@ end
 `RespectCanCollide`, `CollisionGroup` (parts whose group passes through this one are
 not hit), `:AddToFilter(instances)`.
 
+A ray hits a character's parts one by one (`Head`, `RightHand`, an accessory), whatever their `CanCollide`, as they
+stand at that moment; leave one out with its `CanQuery`. With `RespectCanCollide` it hits what the character collides
+with instead, one capsule that counts as its `HumanoidRootPart`.
+
 `workspace:GetPartBoundsInBox(cframe, size)` and `workspace:GetPartsInPart(part)`
 return the parts in a box.
 
@@ -1069,11 +1078,14 @@ material: these are for loose parts.
 
 A **MaterialVariant** is a look for one material: `BaseMaterial`, `ColorMap`, `NormalMap`, `RoughnessMap`, `MetalnessMap` (pictures in the project's assets) and `StudsPerTile` (how many studs one repeat covers, 10). Put it in **MaterialService**. A part uses it when its `MaterialVariant` is the variant's name and its `Material` is the variant's `BaseMaterial`; the part's `Color` tints the pictures. To give every part and terrain cell of a material the look, set `MaterialService.<Material>Name` (for example `MaterialService.GrassName = "MyGrass"`). A SurfaceAppearance on a part wins over a variant. New places from the Baseplate template draw the plate's grid with a variant called Baseplate.
 
-Colour, roughness, metalness and AO pictures (of a MaterialVariant, a SurfaceAppearance or a model) are kept compressed in video memory, an eighth of the size. The first time a picture is loaded it is compressed and kept in the user folder's `texture cache`, so the next load is quicker. Normal maps and terrain pictures are kept as they are.
+Colour, roughness, metalness and AO pictures (of a MaterialVariant, a SurfaceAppearance or a model) are kept compressed in video memory, an eighth of the size. The first time a picture is loaded it is compressed and kept in `%LOCALAPPDATA%\RIFT\texture cache` (on this computer only, never in the roaming profile), so the next load is quicker. The folder is kept under 512 MB: the pictures used longest ago go first. Normal maps are kept as BC5 (their x and y, a quarter of the size; the shader works out the third direction), and terrain pictures too: colour as BC1, relief as BC5.
 
 ### Models
 
 `MeshPart.MeshId` is a model file, or one mesh in it (`assets/rocks.gltf#2`).
+A **SpecialMesh** in a part draws the part as something else, while it still collides and is hit as its own box:
+`MeshType` (`Enum.MeshType`) is `FileMesh` for the model file in `MeshId`, at its own size times `Scale`, or `Brick`,
+`Sphere`, `Cylinder`, `Head` or `Wedge` at the part's `Size` times `Scale`. `Offset` moves it, in studs.
 MagicaVoxel's `.vox` files work too: one voxel is one stud, faces of one colour are joined into large ones, and
 the palette's colours are on the mesh, multiplied by the part's `Color` (leave it white). Hidden models and layers are left out.
 `MeshPart.CollisionFidelity` is what it collides as (`Enum.CollisionFidelity`):
@@ -1124,7 +1136,7 @@ coil of `Coils` turns, `Radius` studs out.
 
 #### Cars from WheelConstraints
 
-RIFT only. A **WheelConstraint** is a wheel on a spring that finds the ground with a ray: no hinges, no round parts, and it holds at any speed. It does not drive by itself, and a VehicleSeat does not touch it: a script reads `seat.ThrottleFloat` and `seat.SteerFloat` and tells each wheel what to do. The **Test Track** example (examples/TestTrack) is a whole car, with its script to read and change.
+RIFT only. A **WheelConstraint** is a wheel on a spring that finds the ground with a ray: no hinges, no round parts, and it holds at any speed. It does not drive by itself, and a VehicleSeat does not touch it: a script reads `seat.ThrottleFloat` and `seat.SteerFloat` and tells each wheel what to do.
 
 | | |
 |---|---|
@@ -1165,6 +1177,9 @@ if path.Status == Enum.PathStatus.Success then
 end
 ```
 
+`ComputeAsync` waits for the answer: a short way is there at once, a long search goes on over several frames so
+that the game does not stutter. The characters may have moved by then.
+
 **Costs**, as in Roblox, make some ground dearer or cheaper to walk: a price per stud for a material's
 name, or for the `Label` of a **PathfindingModifier** in a part (`math.huge`: never there). A labelled space
 sets the price inside it, so a crossing over a road can be cheap while the road is dear; standing on a
@@ -1178,7 +1193,7 @@ Characters can be made from scripts: `Players:CreateHumanoidModelFromDescription
 returns a Model with a Humanoid, not yet in the world. A **HumanoidDescription** sets `HeadColor` (head and hands),
 `TorsoColor` (the shirt), `LeftLegColor` / `RightLegColor` (the trousers), `HeightScale`, and `Accessories`: ids from
 RIFT's accessory catalogue, separated by commas (`"top_hat, round_glasses"`). Parent it to the Workspace and it can
-walk at once. See the townspeople in the **Brookfield** example.
+walk at once.
 
 **Accessories** are hats, hair, glasses, scarves, backpacks and belts. Players wear the ones they own in RIFT Launcher
 in every game, online too (a game with its own StarterCharacter keeps its look). The catalogue is in RIFT's
@@ -1285,7 +1300,9 @@ clicking the viewport).
 client's Workspace (while playing, the Explorer's Client view shows it, and its
 CFrame, FieldOfView and CameraType can be changed in Properties). Control it from
 a LocalScript. Zoomed all the way in (first person), the player's own character
-is not drawn, only the tool it holds.
+is not drawn, only the tool it holds. First person holds the mouse in the middle of the
+screen; while a TextButton or ImageButton with `Modal` on shows (its ScreenGui enabled, it and
+the frames around it visible), the mouse is free, for a menu.
 
 | | |
 |---|---|
@@ -1406,7 +1423,7 @@ under the health bar) and the backpack (bottom middle).
 | `UIGradient` | Inside an element: shades its background, text and image. `Color` (ColorSequence), `Transparency` (NumberSequence), `Rotation` (0 left to right, 90 top to bottom), `Offset`, `Enabled` |
 | `BillboardGui` | GUI floating over a part, always facing the camera. `Adornee`, `Size` (Scale in studs, Offset in pixels), `StudsOffset`, `StudsOffsetWorldSpace`, `AlwaysOnTop`, `MaxDistance`, `Enabled` |
 | `ViewportFrame` | GUI that shows the parts inside it through its own Camera, in front of the game. `CurrentCamera` (or the first Camera inside), `Ambient`, `LightColor`, `LightDirection`, `ImageColor3`, `ImageTransparency`. Nothing in it has physics. See the FPS Range example for a first-person weapon built on it. |
-| `Portal` | Put it in a part: one face of the part looks out of its `Target` portal, and whatever goes in comes out there, facing and moving the way it went in. `Target`, `Face` (Enum.NormalId), `Enabled`, `RecursionDepth` (how many portals deep the view goes, 1-8) |
+| `Portal` | Put it in a part: one face of the part looks out of its `Target` portal, and whatever goes in comes out there, facing and moving the way it went in. `Target`, `Face` (Enum.NormalId), `Enabled`, `RecursionDepth` (how many portals deep the view goes, 1-8), `PassesLight` (with `Lighting.PortalLighting`: the light of the place it leads to shines out of it), `ChangesSize` (what goes through grows or shrinks as much as the one opening is higher than the other; at either end). A part's, a Tool's and a Humanoid's `PortalScale` (read-only) says how many times its own size portals have made it: 1 at first. `WalkSpeed`, `JumpHeight`, the camera's zoom and the speeds `Running`, `Climbing` and `Swimming` tell stay those of a character of its own size, so scripts need not change |
 | `LightingZone` | Put it in a part: the sun, sky, fog and effects of those inside the part's box, also seen through a portal (see [Classes and properties](#classes-and-properties)). Lighting's properties for the place, and `Enabled` |
 | `Decal` | An image on a face of the part it is in. `Texture`, `Face` (Enum.NormalId), `Color3`, `Transparency`, `ZIndex` (several on one face: the higher one is on top) |
 | `Texture` | A Decal that repeats over the face. Also `StudsPerTileU` and `StudsPerTileV` (how big one image is, 2 by 2 studs), `OffsetStudsU` and `OffsetStudsV` (moves them right and down from the face's top left corner; change them over time for a moving belt) |
@@ -1416,6 +1433,9 @@ Every element has `Position` and `Size` (UDim2), `AnchorPoint` (Vector2),
 `ZIndex`, `Visible`, `Rotation` (degrees, clockwise; children turn with it),
 `BackgroundColor3`, `BackgroundTransparency`, `CornerRadius`, `BorderSizePixel`,
 `BorderColor3`.
+
+A `UICorner` in an element rounds its corners as in Roblox: `CornerRadius = UDim.new(0, 12)` by 12 pixels, `UDim.new(0.5, 0)` by half
+of its shorter side, a circle or a pill at any size.
 
 - **Font** (`Enum.Font`) takes Roblox's names so scripts carry over: `Gotham`, `GothamMedium`, `GothamBold`, `GothamBlack` (the heaviest), `SourceSans`, `SourceSansSemibold`, `SourceSansBold`, `Arial`, `ArialBold` and `Code` (monospaced).
 - **FontFace** takes a `Font`: `Font.new("assets/fonts/Title.ttf")` draws the text with a .ttf or .otf file of your game's, with accents and every other letter the file has. `Font.new` with a built-in family, `Font.fromEnum` and `Font.fromName` choose one of the fonts above by `Enum.FontWeight`. In the editor, the same file is the element's **FontFile**. `TextService:GetTextBoundsAsync` measures text in it.
@@ -1805,10 +1825,10 @@ local anything = n :: any
 
 ## Examples
 
-The **Scripting Showcase** example (examples/ShowcaseOutpost, or Examples on the home screen) is a whole
-game built from scripts the way a Roblox developer would: server Scripts and ModuleScripts for saves,
-quests, the shop and building; a LocalScript with client modules for the HUD, dialog, menus, cutscenes and
-zones; Tools; RemoteEvents and RemoteFunctions; DataStores with `BindToClose`. Read it alongside this page.
+The starter examples (examples/Obby, examples/CoinCollector, examples/TileFall, examples/Firefight, or Examples on the home
+screen) are small whole games made the way a Roblox developer would: server Scripts that find their parts by
+tags and attributes, a ModuleScript that keeps each player's saved data (DataStores with `BindToClose`), a
+round loop, and LocalScripts for the HUD. Read them alongside this page.
 
 **Kill brick**
 
@@ -2038,7 +2058,7 @@ smoke.RiseVelocity = 2
 smoke.Parent = workspace.Chimney
 ```
 
-`Sparkles` (`SparkleColor`) are little stars. An `Explosion` goes off as soon as it is in Workspace, on the server: it pushes parts (`BlastPressure`), kills characters within `BlastRadius * DestroyJointRadiusPercent`, digs into terrain unless `ExplosionType` is `NoCraters`, and removes itself. `Hit` fires with each part and its distance.
+`Sparkles` (`SparkleColor`) are little stars. An `Explosion` goes off as soon as it is in Workspace, on the server: it pushes parts and characters (`BlastPressure`), kills characters within `BlastRadius * DestroyJointRadiusPercent`, digs into terrain unless `ExplosionType` is `NoCraters`, and removes itself. `Hit` fires with each part and its distance.
 
 ```lua
 local blast = Instance.new("Explosion")

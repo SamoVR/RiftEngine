@@ -96,34 +96,42 @@ example asks where to put your copy. The **Learn** page has the guides to read
 right there, and **What's New** the list of changes.
 Dropping a project folder onto the window opens it too.
 
-**Crystal Isles** is the example to learn from: a complete little game (a menu,
-a countdown, a two-minute gem race across floating islands, combos, launch and
-speed pads, a moving platform, results with a best score) built only with what
-the editor offers. Things worth opening in it:
+The examples are small starters to build your own game on. Each is a whole game that
+works from the first Play, with short scripts to read and change; the scripts find what
+they work on by its tags and attributes, so copying a part in the editor adds to the game
+without touching a script.
 
-- `ScriptService > RoundManager`: the server runs the rounds; `WorldScript` drives the pads and the platform (found by their tags).
-- `StarterPlayer > StarterPlayerScripts > ClientMain`: the menu, HUD and results, all animated with TweenService; `ClientEffects` spins the gems and bursts them into sparkles.
-- `StarterGui`: the three screens (MenuGui, HudGui, ResultsGui). They start disabled so they don't cover the world while you edit; tick Enabled to work on one.
-- `ReplicatedStorage > Config`: round length, gem points, speeds. Change a number and play.
-- `ServerStorage > GemTemplates`: the gems are made of CornerWedges; `Workspace > Pip` is an animated guide (the Wave animation is in `assets/animations`).
-
-**FPS Range** shows the newer graphics and first-person features: rifle, pistol
-and shotgun with recoil and reloading, a viewmodel in a ViewportFrame, moving
-targets and a timed round, through a portal. The **Go Kart** in the Toolbox shows
-constraints and a VehicleSeat.
+- **Obby**: six stages (stepping stones, bars to jump, sliding platforms, a sweeper,
+  tiles that give way, a climb) with checkpoints that must be reached in order and a best
+  time. `ScriptService > Stages` keeps the stage and time, `Obstacles` runs everything
+  tagged Hazard, Mover, Spinner or Vanishing (their attributes say how far, how fast), and
+  `StarterGui > Hud` shows the stage and the time.
+- **Coin Collector**: coins on a park island, a shop that sells faster running and higher
+  jumps, and a save (DataStoreService) that keeps both. `ServerStorage > PlayerData` is the
+  one place the data lives; `Coins` and `Shop` use it. Add a line to `UPGRADES` in `Shop`
+  and a pad tagged ShopPad to sell something new.
+- **Tile Fall**: a round game for a group. Players wait in the lobby, then stand on tiles
+  high over the sea that drop a moment after someone stands on them; the last one standing
+  wins. `ScriptService > Rounds` has the round's numbers at the top (set `MIN_PLAYERS` to 2
+  for real matches), and `ReplicatedStorage > Status` is the line every screen shows.
+- **Firefight**: a first-person shooter with two maps: the Sunken Temple, a flooded courtyard ringed by
+  broken columns, and the Night Train, where you fight through the carriages and over the roofs while the
+  desert rushes past. It opens in a sandbox: `Tab` shows a menu that starts a 5 v 5 match against bots,
+  puts single bots where you look, makes them harmless for target practice, or takes you to the other map
+  (in the editor's Play, open the other scene instead). Left mouse fires, right
+  mouse aims, `R` loads, `1` and `2` change guns, `Shift` sprints, and `C` crouches or slides.
+  `ReplicatedStorage > Guns` has every number of the two guns (damage, rate of fire, recoil), and
+  the top of `ScriptService > Match` the match's (bots a side, their aim, the score to reach). Every
+  shot is checked by the server, so it works online as it is. Both maps run the scripts in the project's
+  `scripts` folder; a map of your own needs a scene with the same scripts and a line in `MAPS` at the top
+  of `Menu.lua`. The shapes, the hands and the sounds come from `tools/make_firefight.py` and
+  `tools/make_night_train.py`; the photo-scanned pictures and the models are free to use (see
+  `assets/CREDITS.txt` and `assets/CREDITS-NightTrain.txt`). Like Canyon, it wants a good graphics card.
 
 **Canyon** is a walk along a river through a desert canyon, to show how real RIFT can
 look. Its rock, sand and plants are free photo scans from Poly Haven (see
 `assets/CREDITS.txt`). It needs a good graphics card: if it runs slowly, turn things
 off in the Esc menu's Graphics, the most helpful being Terrain relief and Light in the air.
-
-**Brookfield** is a small town with things to do, made to show what RIFT 0.7.0 can do:
-drive the car through the tunnel to the lake, let the smoke out of a burning warehouse and
-put the fire out, knock down targets at the police range, sit in the café, talk to the
-townspeople, and stay out until the street lights come on. The blue kiosk by the town hall
-(or G) opens the town guide. Its scripts are in `ScriptService` and
-`StarterPlayer > StarterPlayerScripts`; `tools/make_town.py` in RIFT's source builds the
-whole town. The houses, shops and cars are Kenney's free models (`assets/CREDITS.txt`).
 
 **Scenes**: File > New Scene (Ctrl+N), File > Open Scene, File > Save Scene As
 (Ctrl+Shift+S). The start scene (the one a built game begins with) is set in
@@ -269,6 +277,8 @@ started.
 - The door part must have **CanCollide** off, and any wall behind it needs an opening: things go through when their middle passes the face.
 - Portals can look into portals. **RecursionDepth** says how deep the view goes (3 at first); each level costs another view of the scene, and there are at most 12 views a frame (24 while recording a video). The portals in sight come first, then those inside them.
 - What you see through a portal is lit, reflected and glowing as if you stood there, so nothing changes as you go through. Only **DepthOfField** and **Blur** are not shown through one.
+- To let light through as well, tick **Lighting.PortalLighting**: the sun, the sky and the lamps of the place behind a portal shine out of it as through an open door, with the shadows of whoever stands in it, and somebody who walks through goes from light to dark bit by bit. It is off at first. Untick **PassesLight** on a portal that should stay only a picture. The four nearest portals count, up to 400 studs away; light does not go through two portals in a row.
+- Portals of different sizes can change the size of who goes through: tick **ChangesSize** on either of the two. Whoever walks through a small door and out of one six times as high is six times as big there, with steps, jumps, tools and camera to match, and gets their own size back on the way back. Loose parts change size too. Give both doors the same proportions, so that the view fits the opening; the height decides. Nobody gets smaller than a tenth or bigger than 20 times their own size.
 
 #### Places with their own light
 
@@ -638,6 +648,12 @@ data/            the engine files the game needs
   `scripts/app_build_<app>.vdf` and `upload.bat` beside it. Run `upload.bat <your Steam build account>` with
   `steamcmd` from the Steamworks SDK on PATH, then set the build live in Steamworks.
 
+**Smaller textures** (off unless ticked) puts the JPG photos of the game's assets into the build as KTX2
+pictures (Basis Universal): about a quarter of the size, and they load straight into compressed video memory. They
+look a little softer than the JPGs. Normal and height maps (told by their colour and by `normal`, `_nor`, `disp`,
+`height` or `bump` in the name) stay as they are, and so does any picture KTX2 would not make smaller. Building takes
+about two seconds more for each picture. Pictures in the project can also be `.ktx2` files of their own.
+
 Zip the folder and share it; nothing else has to be installed. Building again
 into the same folder replaces the previous build, and RIFT refuses to build into
 a folder that has other files in it. Unsaved changes are saved first.
@@ -690,10 +706,11 @@ RiftPlayer "C:\My Game" --size 1920x1080 --camera-path Intro --no-gui --record i
 - `--screenshot-at <seconds>:<file>` takes a picture at that moment; give it as often as you like. The game quits after the last one unless `--run-for` is longer.
 - `--size <width>x<height>` (or `--width` and `--height`) sets the window's size, `--windowed` or `--fullscreen` how it opens. Nothing is saved to the player's settings.
 - `--no-pause-on-blur` keeps the game going when another window is in front.
+- `--hidden` opens no window and plays no sound: the game runs and `--screenshot` still takes its pictures, so a check can run while someone else uses the computer.
 - `--debug` lets the editor's Test > Attach Debugger stop the game's scripts at its breakpoints; `--debug-wait` also waits for it, 10 seconds at most, before the scripts start (see SCRIPTING.md, Debugging).
 - `--fixed-timestep [rate]` moves the game on by exactly 1/rate of a second every frame (60 if left out), however long the frame took, so the same run gives the same times on any machine. Scripts get up to a second of real time for each frame, so heavy ones finish theirs instead of going on in the next.
 - `--camera-path <name>` plays the CameraPath of that name in the Workspace from the start (see SCRIPTING.md, Camera paths), and quits at its end if there is no `--run-for`. With `--record`, that films a flight through the game made in the editor; `--no-gui` leaves the game's GUI out of the picture.
-- `--record <file.mp4>` makes a video of the run (10 seconds if there is no `--run-for`): 60 frames a second, or the rate after `--fixed-timestep`, each drawn at full size however long that takes, so it is smooth on a slow PC too. It has no sound. A name without `.mp4` is a folder, and gets a .png of every frame, for a video editor. The exit code is 1 if the recording failed.
+- `--record <file.mp4>` makes a video of the run (10 seconds if there is no `--run-for`): 60 frames a second, or the rate after `--fixed-timestep`, each drawn at full size however long that takes, so it is smooth on a slow PC too. Its sound is the game's, made frame by frame with the pictures (so nothing plays out loud while it records). A name without `.mp4` is a folder, and gets a .png of every frame, for a video editor. The exit code is 1 if the recording failed.
 
 What scripts print goes to the console. From PowerShell, end the line with `| Out-Host` so that it waits for the end.
 A game's `print` and `warn` lines also go to its log file, in `%APPDATA%\RIFT Games\<name>\logs`.

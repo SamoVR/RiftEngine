@@ -2,7 +2,7 @@
 
 This compares RIFT with what Roblox scripts commonly use, listed by hand in `tools/roblox_api.txt`. A running game was asked for each name. It is not all of Roblox's API, and a name being here means it exists, not that it behaves identically.
 
-Of what is listed: 128 of 134 classes and services, and 1361 of 1457 names (93%).
+Of what is listed: 128 of 134 classes and services, and 1362 of 1457 names (93%).
 
 ## Services
 
@@ -199,8 +199,8 @@ Of what is listed: 128 of 134 classes and services, and 1361 of 1457 names (93%)
 
 ## Other classes
 
-- Has: NumberValue, IntValue, BoolValue, ObjectValue, Vector3Value, Color3Value, CFrameValue, BrickColorValue, RayValue, Script, LocalScript, Backpack, PlayerGui, StarterGear, Accessory, BodyColors, HumanoidDescription, WedgePart, CornerWedgePart, TrussPart, SurfaceAppearance, PathfindingModifier, ForceField, EchoSoundEffect, ReverbSoundEffect, DistortionSoundEffect, EqualizerSoundEffect, TremoloSoundEffect, SoundGroup, ClickDetector, UnreliableRemoteEvent, Actor, LineForce, PlaneConstraint, CylindricalConstraint, UniversalConstraint, TorsionSpringConstraint, RopeConstraint, IKControl, AnimationController
-- Not yet: Hat, Shirt, Pants, ShirtGraphic, CharacterMesh, SpecialMesh, BlockMesh, CylinderMesh, UnionOperation, NegateOperation, PathfindingLink, Dialog, DialogChoice, Flag, FlagStand, PointsService, ChatWindowConfiguration, BubbleChatConfiguration, AudioPlayer, CompressorSoundEffect, ChorusSoundEffect, FlangeSoundEffect, PitchShiftSoundEffect, WrapLayer, WrapTarget, Bone
+- Has: NumberValue, IntValue, BoolValue, ObjectValue, Vector3Value, Color3Value, CFrameValue, BrickColorValue, RayValue, Script, LocalScript, Backpack, PlayerGui, StarterGear, Accessory, BodyColors, SpecialMesh, HumanoidDescription, WedgePart, CornerWedgePart, TrussPart, SurfaceAppearance, PathfindingModifier, ForceField, EchoSoundEffect, ReverbSoundEffect, DistortionSoundEffect, EqualizerSoundEffect, TremoloSoundEffect, SoundGroup, ClickDetector, UnreliableRemoteEvent, Actor, LineForce, PlaneConstraint, CylindricalConstraint, UniversalConstraint, TorsionSpringConstraint, RopeConstraint, IKControl, AnimationController
+- Not yet: Hat, Shirt, Pants, ShirtGraphic, CharacterMesh, BlockMesh, CylinderMesh, UnionOperation, NegateOperation, PathfindingLink, Dialog, DialogChoice, Flag, FlagStand, PointsService, ChatWindowConfiguration, BubbleChatConfiguration, AudioPlayer, CompressorSoundEffect, ChorusSoundEffect, FlangeSoundEffect, PitchShiftSoundEffect, WrapLayer, WrapTarget, Bone
 
 ## Accepted, but does nothing yet
 
